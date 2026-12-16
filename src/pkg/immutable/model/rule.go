@@ -16,6 +16,7 @@ package model
 
 import (
 	"github.com/beego/beego/v2/core/validation"
+	"github.com/goharbor/harbor/src/lib/selector/selectors/pattern"
 )
 
 // Metadata of the immutable rule
@@ -48,6 +49,10 @@ type Metadata struct {
 
 // Valid Valid
 func (m *Metadata) Valid(v *validation.Validation) {
+	if err := pattern.ValidateRegexSelectors(m.TagSelectors, m.ScopeSelectors); err != nil {
+		v.SetError("Selector", err.Error())
+		return
+	}
 	for _, ts := range m.TagSelectors {
 		if pass, _ := v.Valid(ts); !pass {
 			return
@@ -62,17 +67,5 @@ func (m *Metadata) Valid(v *validation.Validation) {
 	}
 }
 
-// Selector to narrow down the list
-type Selector struct {
-	// Kind of the selector
-	// "doublestar" or "label"
-	Kind string `json:"kind" valid:"Required;Match(doublestar)"`
-
-	// Decorated the selector
-	// for "doublestar" : "matching" and "excluding"
-	// for "label" : "with" and "without"
-	Decoration string `json:"decoration" valid:"Required"`
-
-	// Param for the selector
-	Pattern string `json:"pattern" valid:"Required"`
-}
+// Selector narrows down the artifacts or repositories to which the rule applies.
+type Selector = pattern.Metadata

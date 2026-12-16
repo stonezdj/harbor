@@ -18,7 +18,9 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/goharbor/harbor/src/lib/errors"
 	"github.com/goharbor/harbor/src/lib/q"
+	"github.com/goharbor/harbor/src/lib/selector/selectors/pattern"
 	"github.com/goharbor/harbor/src/pkg/immutable"
 	"github.com/goharbor/harbor/src/pkg/immutable/model"
 )
@@ -82,11 +84,17 @@ func (r *DefaultAPIController) DeleteImmutableRule(ctx context.Context, id int64
 
 // CreateImmutableRule ...
 func (r *DefaultAPIController) CreateImmutableRule(ctx context.Context, m *model.Metadata) (int64, error) {
+	if err := pattern.ValidateRegexSelectors(m.TagSelectors, m.ScopeSelectors); err != nil {
+		return 0, errors.BadRequestError(err)
+	}
 	return r.manager.CreateImmutableRule(ctx, m)
 }
 
 // UpdateImmutableRule ...
 func (r *DefaultAPIController) UpdateImmutableRule(ctx context.Context, projectID int64, m *model.Metadata) error {
+	if err := pattern.ValidateRegexSelectors(m.TagSelectors, m.ScopeSelectors); err != nil {
+		return errors.BadRequestError(err)
+	}
 	m0, err := r.manager.GetImmutableRule(ctx, m.ID)
 	if err != nil {
 		return err

@@ -47,10 +47,34 @@
                 </div>
             </div>
             <div class="clr-row">
-                <div class="clr-col-4"></div>
+                <div class="clr-col-4">
+                    <div class="clr-checkbox-wrapper">
+                        <input
+                            type="checkbox"
+                            class="clr-checkbox"
+                            id="retention-repo-regex"
+                            #repoRegex
+                            [checked]="
+                                rule.scope_selectors.repository[0].kind ===
+                                'regex'
+                            "
+                            (change)="
+                                setRegex(
+                                    rule.scope_selectors.repository[0],
+                                    repoRegex.checked
+                                )
+                            " />
+                        <label for="retention-repo-regex">{{
+                            'TAG_RETENTION.REGEX' | translate
+                        }}</label>
+                    </div>
+                </div>
                 <div class="clr-col-8 margin-top-5px">
                     <span class="tootip">{{
-                        'TAG_RETENTION.REP_SEPARATOR' | translate
+                        (rule.scope_selectors.repository[0].kind === 'regex'
+                            ? 'TOOLTIP.REPOSITORY_FILTER_REGEX'
+                            : 'TAG_RETENTION.REP_SEPARATOR'
+                        ) | translate
                     }}</span>
                 </div>
             </div>
@@ -139,10 +163,31 @@
                 </div>
             </div>
             <div class="clr-row">
-                <div class="clr-col-4"></div>
+                <div class="clr-col-4">
+                    <div class="clr-checkbox-wrapper">
+                        <input
+                            type="checkbox"
+                            class="clr-checkbox"
+                            id="retention-tag-regex"
+                            #tagRegex
+                            [checked]="rule.tag_selectors[0].kind === 'regex'"
+                            (change)="
+                                setRegex(
+                                    rule.tag_selectors[0],
+                                    tagRegex.checked
+                                )
+                            " />
+                        <label for="retention-tag-regex">{{
+                            'TAG_RETENTION.REGEX' | translate
+                        }}</label>
+                    </div>
+                </div>
                 <div class="clr-col-8 margin-top-5px">
                     <span class="tootip">{{
-                        'TAG_RETENTION.TAG_SEPARATOR' | translate
+                        (rule.tag_selectors[0].kind === 'regex'
+                            ? 'TOOLTIP.TAG_FILTER_REGEX'
+                            : 'TAG_RETENTION.TAG_SEPARATOR'
+                        ) | translate
                     }}</span>
                 </div>
             </div>

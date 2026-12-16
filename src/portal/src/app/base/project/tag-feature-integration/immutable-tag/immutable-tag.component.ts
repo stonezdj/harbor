@@ -15,6 +15,7 @@ import { Component, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { ImmutableTagService } from './immutable-tag.service';
 import {
+    displayPattern,
     ImmutableRetentionRule,
     RuleMetadate,
 } from '../tag-retention/retention';
@@ -228,13 +229,7 @@ export class ImmutableTagComponent implements OnInit {
             });
     }
 
-    formatPattern(pattern: string): string {
-        let str: string = pattern;
-        if (/^{\S+}$/.test(str)) {
-            return str.slice(1, str.length - 1);
-        }
-        return str;
-    }
+    formatPattern = displayPattern;
 
     getI18nKey(str: string) {
         return this.immutableTagService.getI18nKey(str);

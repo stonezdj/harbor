@@ -90,7 +90,8 @@
         "OIDC_AUTOONBOARD": "Pular tela de alteração durante o cadastro automático. Informações, como nome e e-mail, virão do provedor externo.",
         "OIDC_USER_CLAIM": "Nome da propriedade (claim) cujo valor representa o nome de usuário (login). Se não informado, 'name' será usado.",
         "NEW_SECRET": "Deve ter mais de 8 caracteres e pelo menos 1 letra maiúscula, 1 minúscula e 1 número.",
-        "OIDC_LOGOUT": "Logs the user out of their current session with the Identity Provider."
+        "OIDC_LOGOUT": "Logs the user out of their current session with the Identity Provider.",
+        "REPOSITORY_FILTER_REGEX": "Use uma expressão regular do Go. Por exemplo, ^api- corresponde a nomes de repositórios que começam com api-."
     },
     "PLACEHOLDER": {
         "CURRENT_PWD": "Informe a senha atual",
@@ -162,7 +163,7 @@
             "GROUP": "Grupos",
             "REGISTRY": "Repositórios Remotos",
             "REPLICATION": "Replicações",
-        "USE_REGEX": "Usar expressão regular",
+            "USE_REGEX": "Usar expressão regular",
             "CONFIG": "Configuração",
             "VULNERABILITY": "Vulnerabilidades",
             "GARBAGE_COLLECTION": "Configurações",
@@ -944,8 +945,7 @@
         "COPYRIGHT": "O Projeto Harbor é um projeto de Registry Cloud Nativo, com código aberto e confiável que armazena, assina e analisa conteúdos. Harbor estende o projeto Opensource Docker Distribution adicionando funcionalidades, como segurança, identidade e gerenciamento. Harbor suporta funcionalidades avançadas como gerenciamento de usuários, controle de acesso, auditoria de atividades e replicação entre instâncias. Ter um repositório de imagens mais perto do ambiente de desenvolvimento e produção pode melhorar a eficiência de transferência de imagens.",
         "OPEN_SOURCE_LICENSE": "Open Source/Third Party License"
     },
-    "START_PAGE": {
-    },
+    "START_PAGE": {},
     "TOP_REPO": "Repositórios Populares",
     "STATISTICS": {
         "PRO_ITEM": "PROJETOS",
@@ -1381,7 +1381,8 @@
         "EXECUTION_TYPE": "Tipo de Execução",
         "ACTION": "AÇÃO",
         "YES": "Sim",
-        "NO": "Não"
+        "NO": "Não",
+        "REGEX": "Expressão regular"
     },
     "IMMUTABLE_TAG": {
         "IMMUTABLE_RULES": "Regras de imutabilidade",

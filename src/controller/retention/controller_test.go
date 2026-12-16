@@ -26,6 +26,7 @@ import (
 	"github.com/goharbor/harbor/src/common/dao"
 	"github.com/goharbor/harbor/src/jobservice/job"
 	"github.com/goharbor/harbor/src/lib"
+	"github.com/goharbor/harbor/src/lib/errors"
 	"github.com/goharbor/harbor/src/lib/orm"
 	"github.com/goharbor/harbor/src/lib/q"
 	"github.com/goharbor/harbor/src/pkg/retention"
@@ -59,6 +60,19 @@ func TestMain(m *testing.M) {
 // TestController ...
 func TestController(t *testing.T) {
 	suite.Run(t, new(ControllerTestSuite))
+}
+
+func (s *ControllerTestSuite) TestRejectInvalidRegex() {
+	controller := &defaultController{}
+	tag := &rule.Selector{Kind: "regex", Decoration: "matches", Pattern: "["}
+	p := &policy.Metadata{Rules: []rule.Metadata{{TagSelectors: []*rule.Selector{tag}}}}
+	_, err := controller.CreateRetention(context.Background(), p)
+	s.True(errors.IsErr(err, errors.BadRequestCode))
+
+	tag.Pattern = "^v"
+	p.Rules[0].ScopeSelectors = map[string][]*rule.Selector{"repository": {tag}}
+	err = controller.UpdateRetention(context.Background(), p)
+	s.True(errors.IsErr(err, errors.BadRequestCode))
 }
 
 func (s *ControllerTestSuite) TestPolicy() {

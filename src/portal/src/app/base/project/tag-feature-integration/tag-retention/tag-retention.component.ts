@@ -17,6 +17,7 @@ import { AddRuleComponent } from './add-rule/add-rule.component';
 import { ClrDatagridStateInterface } from '@clr/angular';
 import { TagRetentionService } from './tag-retention.service';
 import {
+    displayPattern,
     PENDING,
     Retention,
     RetentionAction,
@@ -581,13 +582,7 @@ export class TagRetentionComponent implements OnInit, OnDestroy {
         this.tagRetentionService.seeLog(this.retentionId, executionId, taskId);
     }
 
-    formatPattern(pattern: string): string {
-        let str: string = pattern;
-        if (/^{\S+}$/.test(str)) {
-            return str.slice(1, str.length - 1);
-        }
-        return str;
-    }
+    formatPattern = displayPattern;
 
     getI18nKey(str: string) {
         return this.tagRetentionService.getI18nKey(str);

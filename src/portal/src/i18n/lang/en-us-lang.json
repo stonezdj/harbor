@@ -90,7 +90,8 @@
         "OIDC_AUTOONBOARD": "Skip the onboarding screen after user is authenticated via OIDC endpoint, so the user cannot change their username. The username is provided from the ID Token.",
         "OIDC_USER_CLAIM": "The name of the claim in the ID Token where the username is retrieved from. If not specified, it will default to 'name'",
         "NEW_SECRET": "The secret must be longer than 8 characters with at least 1 uppercase letter, 1 lowercase letter and 1 number.",
-        "OIDC_LOGOUT": "Logs the user out of their current session with the Identity Provider."
+        "OIDC_LOGOUT": "Logs the user out of their current session with the Identity Provider.",
+        "REPOSITORY_FILTER_REGEX": "Use a Go regular expression. For example, ^api- matches repository names starting with api-."
     },
     "PLACEHOLDER": {
         "CURRENT_PWD": "Enter current password",
@@ -162,7 +163,7 @@
             "GROUP": "Groups",
             "REGISTRY": "Registries",
             "REPLICATION": "Replications",
-        "USE_REGEX": "Use regular expression",
+            "USE_REGEX": "Use regular expression",
             "CONFIG": "Configuration",
             "VULNERABILITY": "Vulnerability",
             "GARBAGE_COLLECTION": "Garbage Collection",
@@ -1371,7 +1372,8 @@
         "EXECUTION_TYPE": "Execution Type",
         "ACTION": "ACTION",
         "YES": "Yes",
-        "NO": "No"
+        "NO": "No",
+        "REGEX": "Regular expression"
     },
     "IMMUTABLE_TAG": {
         "IMMUTABLE_RULES": "Immutability rules",

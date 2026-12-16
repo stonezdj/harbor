@@ -89,10 +89,7 @@ func (suite *RegExpSelectorTestSuite) SetupSuite() {
 
 // TestTagMatches tests the tag `matches` case
 func (suite *RegExpSelectorTestSuite) TestTagMatches() {
-	tagMatches := &selector{
-		decoration: Matches,
-		pattern:    "{latest,4.*}",
-	}
+	tagMatches := New(Matches, "{latest,4.*}", `{"untagged":false}`)
 
 	selected, err := tagMatches.Select(suite.artifacts)
 	require.NoError(suite.T(), err)
@@ -101,10 +98,7 @@ func (suite *RegExpSelectorTestSuite) TestTagMatches() {
 		return expect([]string{"harbor:latest", "redis:4.0", "redis:4.1"}, selected)
 	})
 
-	tagMatches2 := &selector{
-		decoration: Matches,
-		pattern:    "4.*",
-	}
+	tagMatches2 := New(Matches, "4.*", `{"untagged":false}`)
 
 	selected, err = tagMatches2.Select(suite.artifacts)
 	require.NoError(suite.T(), err)
@@ -125,11 +119,7 @@ func (suite *RegExpSelectorTestSuite) TestTagMatches() {
 
 // TestTagExcludes tests the tag `excludes` case
 func (suite *RegExpSelectorTestSuite) TestTagExcludes() {
-	tagExcludes := &selector{
-		decoration: Excludes,
-		pattern:    "{latest,4.*}",
-		untagged:   true,
-	}
+	tagExcludes := New(Excludes, "{latest,4.*}", `{"untagged":true}`)
 
 	selected, err := tagExcludes.Select(suite.artifacts)
 	require.NoError(suite.T(), err)
@@ -141,11 +131,7 @@ func (suite *RegExpSelectorTestSuite) TestTagExcludes() {
 	require.NoError(suite.T(), err)
 	assert.Equal(suite.T(), 1, len(selected))
 
-	tagExcludes2 := &selector{
-		decoration: Excludes,
-		pattern:    "4.*",
-		untagged:   true,
-	}
+	tagExcludes2 := New(Excludes, "4.*", `{"untagged":true}`)
 
 	selected, err = tagExcludes2.Select(suite.artifacts)
 	require.NoError(suite.T(), err)
@@ -157,10 +143,7 @@ func (suite *RegExpSelectorTestSuite) TestTagExcludes() {
 
 // TestRepoMatches tests the repository `matches` case
 func (suite *RegExpSelectorTestSuite) TestRepoMatches() {
-	repoMatches := &selector{
-		decoration: RepoMatches,
-		pattern:    "{redis}",
-	}
+	repoMatches := New(RepoMatches, "{redis}", "")
 
 	selected, err := repoMatches.Select(suite.artifacts)
 	require.NoError(suite.T(), err)
@@ -169,10 +152,7 @@ func (suite *RegExpSelectorTestSuite) TestRepoMatches() {
 		return expect([]string{"redis:4.0", "redis:4.1"}, selected)
 	})
 
-	repoMatches2 := &selector{
-		decoration: RepoMatches,
-		pattern:    "har*",
-	}
+	repoMatches2 := New(RepoMatches, "har*", "")
 
 	selected, err = repoMatches2.Select(suite.artifacts)
 	require.NoError(suite.T(), err)
@@ -184,10 +164,7 @@ func (suite *RegExpSelectorTestSuite) TestRepoMatches() {
 
 // TestRepoExcludes tests the repository `excludes` case
 func (suite *RegExpSelectorTestSuite) TestRepoExcludes() {
-	repoExcludes := &selector{
-		decoration: RepoExcludes,
-		pattern:    "{redis}",
-	}
+	repoExcludes := New(RepoExcludes, "{redis}", "")
 
 	selected, err := repoExcludes.Select(suite.artifacts)
 	require.NoError(suite.T(), err)
@@ -196,10 +173,7 @@ func (suite *RegExpSelectorTestSuite) TestRepoExcludes() {
 		return expect([]string{"harbor:latest"}, selected)
 	})
 
-	repoExcludes2 := &selector{
-		decoration: RepoExcludes,
-		pattern:    "har*",
-	}
+	repoExcludes2 := New(RepoExcludes, "har*", "")
 
 	selected, err = repoExcludes2.Select(suite.artifacts)
 	require.NoError(suite.T(), err)
@@ -211,10 +185,7 @@ func (suite *RegExpSelectorTestSuite) TestRepoExcludes() {
 
 // TestNSMatches tests the namespace `matches` case
 func (suite *RegExpSelectorTestSuite) TestNSMatches() {
-	repoMatches := &selector{
-		decoration: NSMatches,
-		pattern:    "{library}",
-	}
+	repoMatches := New(NSMatches, "{library}", "")
 
 	selected, err := repoMatches.Select(suite.artifacts)
 	require.NoError(suite.T(), err)
@@ -223,10 +194,7 @@ func (suite *RegExpSelectorTestSuite) TestNSMatches() {
 		return expect([]string{"harbor:latest"}, selected)
 	})
 
-	repoMatches2 := &selector{
-		decoration: RepoMatches,
-		pattern:    "re*",
-	}
+	repoMatches2 := New(RepoMatches, "re*", "")
 
 	selected, err = repoMatches2.Select(suite.artifacts)
 	require.NoError(suite.T(), err)
@@ -238,10 +206,7 @@ func (suite *RegExpSelectorTestSuite) TestNSMatches() {
 
 // TestNSExcludes tests the namespace `excludes` case
 func (suite *RegExpSelectorTestSuite) TestNSExcludes() {
-	repoExcludes := &selector{
-		decoration: NSExcludes,
-		pattern:    "{library}",
-	}
+	repoExcludes := New(NSExcludes, "{library}", "")
 
 	selected, err := repoExcludes.Select(suite.artifacts)
 	require.NoError(suite.T(), err)
@@ -250,10 +215,7 @@ func (suite *RegExpSelectorTestSuite) TestNSExcludes() {
 		return expect([]string{"redis:4.0", "redis:4.1"}, selected)
 	})
 
-	repoExcludes2 := &selector{
-		decoration: NSExcludes,
-		pattern:    "re*",
-	}
+	repoExcludes2 := New(NSExcludes, "re*", "")
 
 	selected, err = repoExcludes2.Select(suite.artifacts)
 	require.NoError(suite.T(), err)

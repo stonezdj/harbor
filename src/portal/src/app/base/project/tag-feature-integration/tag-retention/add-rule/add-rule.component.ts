@@ -18,7 +18,17 @@ import {
     ViewChild,
     Input,
 } from '@angular/core';
-import { Retention, Rule, RuleMetadate } from '../retention';
+import {
+    Retention,
+    Rule,
+    RuleMetadate,
+    displayPattern,
+    hasPattern,
+    prepareRulePatterns,
+    sameSelector,
+    setPattern,
+    setRegex,
+} from '../retention';
 import { TagRetentionService } from '../tag-retention.service';
 import { compareValue } from '../../../../../shared/units/utils';
 import { InlineAlertComponent } from '../../../../../shared/components/inline-alert/inline-alert.component';
@@ -76,6 +86,8 @@ export class AddRuleComponent {
         this.rule.params[this.template] = num;
     }
 
+    setRegex = setRegex;
+
     get repoSelect() {
         return this.rule.scope_selectors.repository[0].decoration;
     }
@@ -84,25 +96,12 @@ export class AddRuleComponent {
         this.rule.scope_selectors.repository[0].decoration = repoSelect;
     }
 
-    set repositories(repositories) {
-        if (
-            repositories.indexOf(',') !== -1 &&
-            repositories.indexOf('{') === -1 &&
-            repositories.indexOf('}') === -1
-        ) {
-            this.rule.scope_selectors.repository[0].pattern =
-                '{' + repositories + '}';
-        } else {
-            this.rule.scope_selectors.repository[0].pattern = repositories;
-        }
+    set repositories(value: string) {
+        setPattern(this.rule?.scope_selectors?.repository?.[0], value);
     }
 
-    get repositories() {
-        let str: string = this.rule.scope_selectors.repository[0].pattern;
-        if (/^{\S+}$/.test(str)) {
-            return str.slice(1, str.length - 1);
-        }
-        return str;
+    get repositories(): string {
+        return displayPattern(this.rule?.scope_selectors?.repository?.[0]);
     }
 
     get tagsSelect() {
@@ -113,25 +112,14 @@ export class AddRuleComponent {
         this.rule.tag_selectors[0].decoration = tagsSelect;
     }
 
-    set tagsInput(tagsInput) {
-        if (
-            tagsInput.indexOf(',') !== -1 &&
-            tagsInput.indexOf('{') === -1 &&
-            tagsInput.indexOf('}') === -1
-        ) {
-            this.rule.tag_selectors[0].pattern = '{' + tagsInput + '}';
-        } else {
-            this.rule.tag_selectors[0].pattern = tagsInput;
-        }
+    set tagsInput(value: string) {
+        setPattern(this.rule?.tag_selectors?.[0], value);
     }
 
-    get tagsInput() {
-        let str: string = this.rule.tag_selectors[0].pattern;
-        if (/^{\S+}$/.test(str)) {
-            return str.slice(1, str.length - 1);
-        }
-        return str;
+    get tagsInput(): string {
+        return displayPattern(this.rule?.tag_selectors?.[0]);
     }
+
     set untagged(untagged) {
         let extras = JSON.parse(this.rule.tag_selectors[0].extras);
         extras.untagged = untagged;
@@ -173,32 +161,18 @@ export class AddRuleComponent {
         if (!this.isAdd && compareValue(this.editRuleOrigin, this.rule)) {
             return true;
         }
-        if (!this.hasParam()) {
-            return !(
-                this.rule.template &&
-                this.rule.scope_selectors.repository[0].pattern &&
-                this.rule.scope_selectors.repository[0].pattern.replace(
-                    /[{}]/g,
-                    ''
-                ) &&
-                this.rule.tag_selectors[0].pattern &&
-                this.rule.tag_selectors[0].pattern.replace(/[{}]/g, '')
-            );
-        } else {
-            return !(
-                this.rule.template &&
-                this.rule.params[this.template] &&
-                parseInt(this.rule.params[this.template], 10) >= 0 &&
-                parseInt(this.rule.params[this.template], 10) < MAX &&
-                this.rule.scope_selectors.repository[0].pattern &&
-                this.rule.scope_selectors.repository[0].pattern.replace(
-                    /[{}]/g,
-                    ''
-                ) &&
-                this.rule.tag_selectors[0].pattern &&
-                this.rule.tag_selectors[0].pattern.replace(/[{}]/g, '')
-            );
+        if (
+            !this.template ||
+            !hasPattern(this.rule.scope_selectors.repository[0]) ||
+            !hasPattern(this.rule.tag_selectors[0])
+        ) {
+            return true;
         }
+        if (!this.hasParam()) {
+            return false;
+        }
+        const num = parseInt(this.num, 10);
+        return !(this.num && num >= 0 && num < MAX);
     }
 
     open() {
@@ -216,29 +190,12 @@ export class AddRuleComponent {
     }
 
     add() {
-        // convert string "0" to number 0
         if (this.rule.params[this.template] === '0') {
             this.rule.params[this.template] = 0;
         }
-        // remove whitespaces
-        this.rule.scope_selectors.repository[0].pattern =
-            this.rule.scope_selectors.repository[0].pattern.replace(/\s+/g, '');
-        this.rule.tag_selectors[0].pattern =
-            this.rule.tag_selectors[0].pattern.replace(/\s+/g, '');
-        if (
-            this.rule.scope_selectors.repository[0].decoration !==
-                'repoMatches' &&
-            this.rule.scope_selectors.repository[0].pattern
-        ) {
-            let str = this.rule.scope_selectors.repository[0].pattern;
-            str = str.replace(/[{}]/g, '');
-            const arr = str.split(',');
-            for (let i = 0; i < arr.length; i++) {
-                if (arr[i] && arr[i].trim() && arr[i] === '**') {
-                    this.inlineAlert.showInlineError(INVALID_RULE);
-                    return;
-                }
-            }
+        if (!prepareRulePatterns(this.rule)) {
+            this.inlineAlert.showInlineError(INVALID_RULE);
+            return;
         }
         if (this.isExistingRule()) {
             this.inlineAlert.showInlineError(EXISTING_RULE);
@@ -261,40 +218,18 @@ export class AddRuleComponent {
         return false;
     }
     isSameRule(rule: Rule): boolean {
-        if (
-            this.rule.scope_selectors.repository[0].decoration !==
-            rule.scope_selectors.repository[0].decoration
-        ) {
-            return false;
-        }
-        if (
-            this.rule.scope_selectors.repository[0].pattern !==
-            rule.scope_selectors.repository[0].pattern
-        ) {
-            return false;
-        }
-        if (this.rule.template !== rule.template) {
-            return false;
-        }
-        if (
-            this.hasParam() &&
-            JSON.stringify(this.rule.params) !== JSON.stringify(rule.params)
-        ) {
-            return false;
-        }
-        if (
-            this.rule.tag_selectors[0].decoration !==
-            rule.tag_selectors[0].decoration
-        ) {
-            return false;
-        }
-        if (
-            this.rule.tag_selectors[0].extras !== rule.tag_selectors[0].extras
-        ) {
-            return false;
-        }
         return (
-            this.rule.tag_selectors[0].pattern === rule.tag_selectors[0].pattern
+            sameSelector(
+                this.rule.scope_selectors.repository[0],
+                rule.scope_selectors.repository[0]
+            ) &&
+            sameSelector(this.rule.tag_selectors[0], rule.tag_selectors[0]) &&
+            this.rule.tag_selectors[0].extras ===
+                rule.tag_selectors[0].extras &&
+            this.rule.template === rule.template &&
+            (!this.hasParam() ||
+                JSON.stringify(this.rule.params) ===
+                    JSON.stringify(rule.params))
         );
     }
 

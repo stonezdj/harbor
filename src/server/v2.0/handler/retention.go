@@ -28,6 +28,7 @@ import (
 	retentionCtl "github.com/goharbor/harbor/src/controller/retention"
 	"github.com/goharbor/harbor/src/jobservice/job"
 	"github.com/goharbor/harbor/src/lib/errors"
+	"github.com/goharbor/harbor/src/lib/selector/selectors/pattern"
 	"github.com/goharbor/harbor/src/pkg"
 	"github.com/goharbor/harbor/src/pkg/project/metadata"
 	"github.com/goharbor/harbor/src/pkg/retention/policy"
@@ -119,6 +120,11 @@ var (
 					"repoExcludes",
 				},
 			},
+			{
+				DisplayText: "Repositories",
+				Kind:        pattern.Regex,
+				Decorations: []string{pattern.RepoMatches, pattern.RepoExcludes},
+			},
 		},
 		TagSelectors: []*models.RetentionSelectorMetadata{
 			{
@@ -128,6 +134,11 @@ var (
 					"matches",
 					"excludes",
 				},
+			},
+			{
+				DisplayText: "Tags",
+				Kind:        pattern.Regex,
+				Decorations: []string{pattern.Matches, pattern.Excludes},
 			},
 		},
 	}

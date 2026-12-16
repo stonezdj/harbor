@@ -8888,6 +8888,7 @@ definitions:
     properties:
       kind:
         type: string
+        description: Pattern syntax, either doublestar or regex. Regex uses Go regular expressions. Use ^ and $ to match the entire name.
       decoration:
         type: string
       pattern:
@@ -9225,6 +9226,7 @@ definitions:
     properties:
       kind:
         type: string
+        description: Pattern syntax, either doublestar or regex. Regex uses Go regular expressions. Use ^ and $ to match the entire name.
       decoration:
         type: string
       pattern:

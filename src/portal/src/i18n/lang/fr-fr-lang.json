@@ -90,7 +90,8 @@
         "OIDC_AUTOONBOARD": "Ignorer l'écran d'accueil afin que l'utilisateur ne puisse pas modifier son nom d'utilisateur. Le nom d'utilisateur est fourni à partir du Token ID.",
         "OIDC_USER_CLAIM": "Le nom du claim dans le ID Token à partir duquel le nom d'utilisateur est récupéré. S'il n'est pas spécifié, la valeur par défaut sera 'name'.",
         "NEW_SECRET": "Le secret doit être composé de 8 à 128 caractères avec au moins 1 majuscule, 1 minuscule et 1 chiffre.",
-        "OIDC_LOGOUT": "Déconnecte l'utilisateur de sa session en cours auprès du fournisseur d'identité."
+        "OIDC_LOGOUT": "Déconnecte l'utilisateur de sa session en cours auprès du fournisseur d'identité.",
+        "REPOSITORY_FILTER_REGEX": "Utilisez une expression régulière Go. Par exemple, ^api- sélectionne les dépôts dont le nom commence par api-."
     },
     "PLACEHOLDER": {
         "CURRENT_PWD": "Entrez le mot de passe actuel",
@@ -162,7 +163,7 @@
             "GROUP": "Groupes",
             "REGISTRY": "Registres",
             "REPLICATION": "Réplication",
-        "USE_REGEX": "Utiliser une expression régulière",
+            "USE_REGEX": "Utiliser une expression régulière",
             "CONFIG": "Configuration",
             "VULNERABILITY": "Vulnérabilités",
             "GARBAGE_COLLECTION": "Service de purge",
@@ -943,8 +944,7 @@
         "COPYRIGHT": "Le Project Harbor est un projet de registre cloud native fiable et open source qui stocke, signe et analyse le contenu. Harbor étend la distribution open source Docker en ajoutant les fonctionnalités généralement requises par les utilisateurs telles que la sécurité, l'authentification et la gestion. Harbor prend en charge des fonctionnalités avancées telles que la gestion des utilisateurs, le contrôle d'accès, la surveillance des activités et la réplication entre les instances. Un registre plus proche de l'environnement de build et d'exécution peut également améliorer l'efficacité du transfert d'image.",
         "OPEN_SOURCE_LICENSE": "Licence Open Source / Tierce Partie"
     },
-    "START_PAGE": {
-    },
+    "START_PAGE": {},
     "TOP_REPO": "Dépôts populaires",
     "STATISTICS": {
         "PRO_ITEM": "Projets",
@@ -1374,7 +1374,8 @@
         "EXECUTION_TYPE": "Type d'exécution",
         "ACTION": "Action",
         "YES": "Oui",
-        "NO": "Non"
+        "NO": "Non",
+        "REGEX": "Expression régulière"
     },
     "IMMUTABLE_TAG": {
         "IMMUTABLE_RULES": "Règle d'immutabilité",

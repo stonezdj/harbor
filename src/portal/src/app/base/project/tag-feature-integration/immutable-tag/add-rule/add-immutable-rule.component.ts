@@ -19,6 +19,12 @@ import {
     Input,
 } from '@angular/core';
 import {
+    displayPattern,
+    hasPattern,
+    prepareRulePatterns,
+    sameSelector,
+    setPattern,
+    setRegex,
     ImmutableRetentionRule,
     RuleMetadate,
 } from '../../tag-retention/retention';
@@ -49,6 +55,8 @@ export class AddImmutableRuleComponent {
         this.rule = new ImmutableRetentionRule(this.projectId);
     }
 
+    setRegex = setRegex;
+
     get repoSelect() {
         if (
             this.rule &&
@@ -70,41 +78,12 @@ export class AddImmutableRuleComponent {
         }
     }
 
-    set repositories(repositories) {
-        if (
-            this.rule &&
-            this.rule.scope_selectors &&
-            this.rule.scope_selectors.repository &&
-            this.rule.scope_selectors.repository[0]
-        ) {
-            if (
-                repositories.indexOf(',') !== -1 &&
-                repositories.indexOf('{') === -1 &&
-                repositories.indexOf('}') === -1
-            ) {
-                this.rule.scope_selectors.repository[0].pattern =
-                    '{' + repositories + '}';
-            } else {
-                this.rule.scope_selectors.repository[0].pattern = repositories;
-            }
-        }
+    set repositories(value: string) {
+        setPattern(this.rule?.scope_selectors?.repository?.[0], value);
     }
 
-    get repositories() {
-        if (
-            this.rule &&
-            this.rule.scope_selectors &&
-            this.rule.scope_selectors.repository &&
-            this.rule.scope_selectors.repository[0] &&
-            this.rule.scope_selectors.repository[0].pattern
-        ) {
-            let str: string = this.rule.scope_selectors.repository[0].pattern;
-            if (/^{\S+}$/.test(str)) {
-                return str.slice(1, str.length - 1);
-            }
-            return str;
-        }
-        return '';
+    get repositories(): string {
+        return displayPattern(this.rule?.scope_selectors?.repository?.[0]);
     }
 
     get tagsSelect() {
@@ -128,38 +107,12 @@ export class AddImmutableRuleComponent {
         }
     }
 
-    set tagsInput(tagsInput) {
-        if (
-            this.rule &&
-            this.rule.tag_selectors &&
-            this.rule.tag_selectors[0]
-        ) {
-            if (
-                tagsInput.indexOf(',') !== -1 &&
-                tagsInput.indexOf('{') === -1 &&
-                tagsInput.indexOf('}') === -1
-            ) {
-                this.rule.tag_selectors[0].pattern = '{' + tagsInput + '}';
-            } else {
-                this.rule.tag_selectors[0].pattern = tagsInput;
-            }
-        }
+    set tagsInput(value: string) {
+        setPattern(this.rule?.tag_selectors?.[0], value);
     }
 
-    get tagsInput() {
-        if (
-            this.rule &&
-            this.rule.tag_selectors &&
-            this.rule.tag_selectors[0] &&
-            this.rule.tag_selectors[0].pattern
-        ) {
-            let str: string = this.rule.tag_selectors[0].pattern;
-            if (/^{\S+}$/.test(str)) {
-                return str.slice(1, str.length - 1);
-            }
-            return str;
-        }
-        return '';
+    get tagsInput(): string {
+        return displayPattern(this.rule?.tag_selectors?.[0]);
     }
 
     canNotAdd(): boolean {
@@ -169,20 +122,9 @@ export class AddImmutableRuleComponent {
         if (!this.isAdd && compareValue(this.editRuleOrigin, this.rule)) {
             return true;
         }
-        return !(
-            this.rule &&
-            this.rule.scope_selectors &&
-            this.rule.scope_selectors.repository &&
-            this.rule.scope_selectors.repository[0] &&
-            this.rule.scope_selectors.repository[0].pattern &&
-            this.rule.scope_selectors.repository[0].pattern.replace(
-                /[{}]/g,
-                ''
-            ) &&
-            this.rule.tag_selectors &&
-            this.rule.tag_selectors[0] &&
-            this.rule.tag_selectors[0].pattern &&
-            this.rule.tag_selectors[0].pattern.replace(/[{}]/g, '')
+        return (
+            !hasPattern(this.rule?.scope_selectors?.repository?.[0]) ||
+            !hasPattern(this.rule?.tag_selectors?.[0])
         );
     }
 
@@ -201,25 +143,9 @@ export class AddImmutableRuleComponent {
     }
 
     add() {
-        // remove whitespaces
-        this.rule.scope_selectors.repository[0].pattern =
-            this.rule.scope_selectors.repository[0].pattern.replace(/\s+/g, '');
-        this.rule.tag_selectors[0].pattern =
-            this.rule.tag_selectors[0].pattern.replace(/\s+/g, '');
-        if (
-            this.rule.scope_selectors.repository[0].decoration !==
-                'repoMatches' &&
-            this.rule.scope_selectors.repository[0].pattern
-        ) {
-            let str = this.rule.scope_selectors.repository[0].pattern;
-            str = str.replace(/[{}]/g, '');
-            const arr = str.split(',');
-            for (let i = 0; i < arr.length; i++) {
-                if (arr[i] && arr[i].trim() && arr[i] === '**') {
-                    this.inlineAlert.showInlineError(INVALID_RULE);
-                    return;
-                }
-            }
+        if (!prepareRulePatterns(this.rule)) {
+            this.inlineAlert.showInlineError(INVALID_RULE);
+            return;
         }
         if (this.isExistingRule()) {
             this.inlineAlert.showInlineError(EXISTING_RULE);
@@ -238,27 +164,11 @@ export class AddImmutableRuleComponent {
         return false;
     }
     isSameRule(rule: ImmutableRetentionRule): boolean {
-        if (
-            this.rule.scope_selectors.repository[0].decoration !==
-            rule.scope_selectors.repository[0].decoration
-        ) {
-            return false;
-        }
-        if (
-            this.rule.scope_selectors.repository[0].pattern !==
-            rule.scope_selectors.repository[0].pattern
-        ) {
-            return false;
-        }
-
-        if (
-            this.rule.tag_selectors[0].decoration !==
-            rule.tag_selectors[0].decoration
-        ) {
-            return false;
-        }
         return (
-            this.rule.tag_selectors[0].pattern === rule.tag_selectors[0].pattern
+            sameSelector(
+                this.rule.scope_selectors.repository[0],
+                rule.scope_selectors.repository[0]
+            ) && sameSelector(this.rule.tag_selectors[0], rule.tag_selectors[0])
         );
     }
 

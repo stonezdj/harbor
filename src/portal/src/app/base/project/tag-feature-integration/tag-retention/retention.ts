@@ -107,6 +107,64 @@ export class Selector {
     extras?: string;
 }
 
+export function displayPattern(selector: Selector): string {
+    const value = selector?.pattern || '';
+    if (selector?.kind !== 'regex' && /^{\S+}$/.test(value)) {
+        return value.slice(1, -1);
+    }
+    return value;
+}
+
+export function setPattern(selector: Selector, value: string) {
+    if (selector) {
+        selector.pattern =
+            selector.kind !== 'regex' &&
+            value.includes(',') &&
+            !/[{}]/.test(value)
+                ? '{' + value + '}'
+                : value;
+    }
+}
+
+export function setRegex(selector: Selector, enabled: boolean) {
+    let value = displayPattern(selector);
+    if (enabled && value === '**') {
+        value = '.*';
+    } else if (!enabled && value === '.*') {
+        value = '**';
+    }
+    selector.kind = enabled ? 'regex' : 'doublestar';
+    setPattern(selector, value);
+}
+
+export function hasPattern(selector: Selector): boolean {
+    return !!(selector?.kind === 'regex'
+        ? selector.pattern
+        : selector?.pattern?.replace(/[{}]/g, ''));
+}
+
+export function prepareRulePatterns(rule: BaseRule): boolean {
+    const repository = rule.scope_selectors.repository[0];
+    for (const selector of [repository, rule.tag_selectors[0]]) {
+        if (selector.kind !== 'regex') {
+            selector.pattern = selector.pattern.replace(/\s+/g, '');
+        }
+    }
+    return (
+        repository.kind === 'regex' ||
+        repository.decoration === 'repoMatches' ||
+        !repository.pattern.replace(/[{}]/g, '').split(',').includes('**')
+    );
+}
+
+export function sameSelector(left: Selector, right: Selector): boolean {
+    return (
+        left.kind === right.kind &&
+        left.pattern === right.pattern &&
+        left.decoration === right.decoration
+    );
+}
+
 export class Param {
     type: string;
     unit: string;

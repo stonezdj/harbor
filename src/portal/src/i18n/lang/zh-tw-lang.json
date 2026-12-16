@@ -90,7 +90,8 @@
         "OIDC_USER_CLAIM": "ID Token 中用來擷取使用者名稱的宣告名稱。如果未指定，預設為 'name'。",
         "NEW_SECRET": "金鑰長度應為 8-128 個字元，且至少包含 1 個大寫字母、1 個小寫字母和 1 個數字。",
         "OIDC_LOGOUT": "將使用者從身分提供者的目前工作階段登出。",
-        "REPO_TOOLTIP": "在此模式下，使用者無法對映像檔執行任何操作。"
+        "REPO_TOOLTIP": "在此模式下，使用者無法對映像檔執行任何操作。",
+        "REPOSITORY_FILTER_REGEX": "使用 Go 正規表示式。例如，^api- 可比對名稱以 api- 開頭的儲存庫。"
     },
     "PLACEHOLDER": {
         "CURRENT_PWD": "輸入目前密碼",
@@ -162,7 +163,7 @@
             "GROUP": "群組",
             "REGISTRY": "Registry",
             "REPLICATION": "複製",
-        "USE_REGEX": "使用正規表示式",
+            "USE_REGEX": "使用正規表示式",
             "CONFIG": "組態設定",
             "VULNERABILITY": "弱點",
             "GARBAGE_COLLECTION": "垃圾回收",
@@ -942,8 +943,7 @@
         "COPYRIGHT": "Harbor 是開放原始碼且受信賴的雲原生 Docker Registry 專案，可儲存、簽署並掃描內容。Harbor 擴充開放原始碼 Docker Distribution，加入安全性、身分認證和使用者管理等常用功能。Harbor 也支援資源監控，以及在不同執行個體之間複製。讓 Registry 更靠近建置與執行環境，也能提升映像檔傳輸效率。",
         "OPEN_SOURCE_LICENSE": "開放原始碼/第三方授權條款"
     },
-    "START_PAGE": {
-    },
+    "START_PAGE": {},
     "TOP_REPO": "熱門儲存庫",
     "STATISTICS": {
         "PRO_ITEM": "專案",
@@ -1373,7 +1373,8 @@
         "EXECUTION_TYPE": "執行類型",
         "ACTION": "操作",
         "YES": "是",
-        "NO": "否"
+        "NO": "否",
+        "REGEX": "正規表示式"
     },
     "IMMUTABLE_TAG": {
         "IMMUTABLE_RULES": "不可變性規則",

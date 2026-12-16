@@ -48,9 +48,35 @@
                 </div>
             </div>
             <div class="clr-row">
-                <div class="clr-col-4"></div>
+                <div class="clr-col-4">
+                    <div class="clr-checkbox-wrapper">
+                        <input
+                            type="checkbox"
+                            class="clr-checkbox"
+                            id="immutable-repo-regex"
+                            #repoRegex
+                            [checked]="
+                                rule.scope_selectors.repository[0].kind ===
+                                'regex'
+                            "
+                            (change)="
+                                setRegex(
+                                    rule.scope_selectors.repository[0],
+                                    repoRegex.checked
+                                )
+                            " />
+                        <label for="immutable-repo-regex">{{
+                            'TAG_RETENTION.REGEX' | translate
+                        }}</label>
+                    </div>
+                </div>
                 <div class="clr-col-8">
-                    <span>{{ 'IMMUTABLE_TAG.REP_SEPARATOR' | translate }}</span>
+                    <span>{{
+                        (rule.scope_selectors.repository[0].kind === 'regex'
+                            ? 'TOOLTIP.REPOSITORY_FILTER_REGEX'
+                            : 'IMMUTABLE_TAG.REP_SEPARATOR'
+                        ) | translate
+                    }}</span>
                 </div>
             </div>
         </div>
@@ -85,9 +111,32 @@
                 </div>
             </div>
             <div class="clr-row">
-                <div class="clr-col-4"></div>
+                <div class="clr-col-4">
+                    <div class="clr-checkbox-wrapper">
+                        <input
+                            type="checkbox"
+                            class="clr-checkbox"
+                            id="immutable-tag-regex"
+                            #tagRegex
+                            [checked]="rule.tag_selectors[0].kind === 'regex'"
+                            (change)="
+                                setRegex(
+                                    rule.tag_selectors[0],
+                                    tagRegex.checked
+                                )
+                            " />
+                        <label for="immutable-tag-regex">{{
+                            'TAG_RETENTION.REGEX' | translate
+                        }}</label>
+                    </div>
+                </div>
                 <div class="clr-col-8">
-                    <span>{{ 'IMMUTABLE_TAG.TAG_SEPARATOR' | translate }}</span>
+                    <span>{{
+                        (rule.tag_selectors[0].kind === 'regex'
+                            ? 'TOOLTIP.TAG_FILTER_REGEX'
+                            : 'IMMUTABLE_TAG.TAG_SEPARATOR'
+                        ) | translate
+                    }}</span>
                 </div>
             </div>
         </div>

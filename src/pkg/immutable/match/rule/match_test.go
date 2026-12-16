@@ -415,6 +415,40 @@ func (s *MatchTestSuite) purgeRules(pid int64) {
 	}
 }
 
+func TestRegexImmutableRule(t *testing.T) {
+	ctx := orm.Context()
+	meta := &model.Metadata{
+		ProjectID: 1, Action: "immutable", Template: "immutable_template",
+		TagSelectors: []*model.Selector{{Kind: "regex", Decoration: "matches", Pattern: `^v[0-9]+$`}},
+		ScopeSelectors: map[string][]*model.Selector{
+			"repository": {{Kind: "regex", Decoration: "repoMatches", Pattern: `^api/[a-z]+$`}},
+		},
+	}
+	id, err := immutable.Ctr.CreateImmutableRule(ctx, meta)
+	require.NoError(t, err)
+	t.Cleanup(func() { require.NoError(t, immutable.Ctr.DeleteImmutableRule(ctx, id)) })
+	matcher := NewRuleMatcher()
+	for _, tc := range []struct {
+		repo      string
+		tags      []string
+		protected bool
+	}{
+		{"api/backend", []string{"latest", "v12"}, true},
+		{"api/backend", []string{"v12-rc1"}, false},
+		{"other/backend", []string{"v12"}, false},
+	} {
+		protected, err := matcher.Match(ctx, 1, selector.Candidate{Repository: tc.repo, Tags: tc.tags})
+		require.NoError(t, err)
+		require.Equal(t, tc.protected, protected)
+	}
+	meta.ID = id
+	meta.TagSelectors[0].Pattern = "["
+	require.Error(t, immutable.Ctr.UpdateImmutableRule(ctx, 1, meta))
+	saved, err := immutable.Ctr.GetImmutableRule(ctx, id)
+	require.NoError(t, err)
+	require.Equal(t, "^v[0-9]+$", saved.TagSelectors[0].Pattern)
+}
+
 // TearDownSuite clears env for test suite
 func (s *MatchTestSuite) TearDownSuite() {
 	err := s.ctr.DeleteImmutableRule(orm.Context(), s.ruleID)

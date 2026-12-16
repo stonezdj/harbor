@@ -24,9 +24,11 @@ import (
 	"github.com/goharbor/harbor/src/jobservice/job"
 	"github.com/goharbor/harbor/src/jobservice/logger"
 	"github.com/goharbor/harbor/src/lib"
+	"github.com/goharbor/harbor/src/lib/errors"
 	"github.com/goharbor/harbor/src/lib/orm"
 	"github.com/goharbor/harbor/src/lib/q"
 	"github.com/goharbor/harbor/src/lib/retry"
+	"github.com/goharbor/harbor/src/lib/selector/selectors/pattern"
 	"github.com/goharbor/harbor/src/pkg"
 	"github.com/goharbor/harbor/src/pkg/project"
 	"github.com/goharbor/harbor/src/pkg/project/metadata"
@@ -106,8 +108,10 @@ func (r *defaultController) GetRetention(ctx context.Context, id int64) (*policy
 
 // CreateRetention Create Retention
 func (r *defaultController) CreateRetention(ctx context.Context, p *policy.Metadata) (int64, error) {
-	err := p.ValidateRetentionPolicy()
-	if err != nil {
+	if err := p.ValidateRetentionPolicy(); err != nil {
+		return 0, err
+	}
+	if err := validateRegexSelectors(p); err != nil {
 		return 0, err
 	}
 	id, err := r.manager.CreatePolicy(ctx, p)
@@ -135,8 +139,10 @@ func (r *defaultController) CreateRetention(ctx context.Context, p *policy.Metad
 
 // UpdateRetention Update Retention
 func (r *defaultController) UpdateRetention(ctx context.Context, p *policy.Metadata) error {
-	err := p.ValidateRetentionPolicy()
-	if err != nil {
+	if err := p.ValidateRetentionPolicy(); err != nil {
+		return err
+	}
+	if err := validateRegexSelectors(p); err != nil {
 		return err
 	}
 	p0, err := r.manager.GetPolicy(ctx, p.ID)
@@ -196,6 +202,15 @@ func (r *defaultController) UpdateRetention(ctx context.Context, p *policy.Metad
 		}
 	}
 
+	return nil
+}
+
+func validateRegexSelectors(p *policy.Metadata) error {
+	for _, r := range p.Rules {
+		if err := pattern.ValidateRegexSelectors(r.TagSelectors, r.ScopeSelectors); err != nil {
+			return errors.BadRequestError(err)
+		}
+	}
 	return nil
 }
 

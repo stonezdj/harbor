@@ -90,7 +90,8 @@
         "OIDC_AUTOONBOARD": "Omita la pantalla de incorporación, por lo que el usuario no puede cambiar su nombre de username. El username se proporciona a partir del ID Token",
         "OIDC_USER_CLAIM": "El nombre del reclamo en el ID Token de donde se obtiene el username. Si no se especifica, se utilizará de forma predeterminada a 'name'.",
         "NEW_SECRET": "El secreto debe tener más de 8 caracteres con al menos 1 letra mayúscula, 1 letra minúscula y 1 número.",
-        "OIDC_LOGOUT": "Logs the user out of their current session with the Identity Provider."
+        "OIDC_LOGOUT": "Logs the user out of their current session with the Identity Provider.",
+        "REPOSITORY_FILTER_REGEX": "Utilice una expresión regular de Go. Por ejemplo, ^api- coincide con los nombres de repositorio que empiezan por api-."
     },
     "PLACEHOLDER": {
         "CURRENT_PWD": "Introduzca la contraseña actual",
@@ -162,7 +163,7 @@
             "REGISTRY": "Registries",
             "GROUP": "Grupos",
             "REPLICATION": "Replicación",
-        "USE_REGEX": "Usar expresión regular",
+            "USE_REGEX": "Usar expresión regular",
             "CONFIG": "Configuración",
             "VULNERABILITY": "Vulnerabilidad",
             "GARBAGE_COLLECTION": "Garbage Collection",
@@ -232,7 +233,7 @@
         "DELETED_SUCCESS": "Proyecto eliminado satisfactoriamente.",
         "TOGGLED_SUCCESS": "Proyecto alternado satisfactoriamente.",
         "INLINE_HELP_PUBLIC": "Cuando un proyecto se marca como público, todo el mundo tiene permisos de lectura sobre los repositorio de dicho proyecto, y no hace falta hacer \"docker login\" antes de subir imágenes a ellos.",
-        "PROXY_CACHE_BANDWIDTH":"Establezca el ancho de banda de red máximo para extraer imágenes desde el servidor proxy-cache. Para un ancho de banda ilimitado, ingrese -1. ",
+        "PROXY_CACHE_BANDWIDTH": "Establezca el ancho de banda de red máximo para extraer imágenes desde el servidor proxy-cache. Para un ancho de banda ilimitado, ingrese -1. ",
         "BANDWIDTH": "Ancho de banda",
         "SPEED_LIMIT_TIP": "Por favor, introduzca -1 o un número entero mayor que 0. ",
         "OF": "de",
@@ -944,8 +945,7 @@
         "COPYRIGHT": "Project Harbor es un proyecto de código abierto de cloud native registry confiable que almacena, firma y escanea contenido. Harbor extiende la distribución Docker de código abierto agregando las funcionalidades que suelen requerir los usuarios, como seguridad, identidad y administración. Harbor admite funciones avanzadas, como administración de usuarios, control de acceso, monitoreo de actividad y replicación entre instancias. Tener un registro más cerca del entorno de compilación y ejecución también puede mejorar la eficiencia de la transferencia de imágenes.",
         "OPEN_SOURCE_LICENSE": "Código Abierto/Licencias de Terceros"
     },
-    "START_PAGE": {
-    },
+    "START_PAGE": {},
     "TOP_REPO": "Repositorios Populares",
     "STATISTICS": {
         "PRO_ITEM": "PROYECTOS",
@@ -1127,7 +1127,6 @@
         "ADD_TAG": "AGREGAR TAG",
         "REMOVE_TAG": "REMOVER TAG",
         "NAME_ALREADY_EXISTS": "Tag ya existe en el repositorio"
-
     },
     "LABEL": {
         "LABEL": "Etiqueta",
@@ -1376,7 +1375,8 @@
         "EXECUTION_TYPE": "Tipo Ejecución",
         "ACTION": "ACCION",
         "YES": "Si",
-        "NO": "No"
+        "NO": "No",
+        "REGEX": "Expresión regular"
     },
     "IMMUTABLE_TAG": {
         "IMMUTABLE_RULES": "Reglas inmutables",

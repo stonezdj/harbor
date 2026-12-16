@@ -150,6 +150,32 @@ func (suite *TestBuilderSuite) TestBuild() {
 	})
 }
 
+func (suite *TestBuilderSuite) TestRegexTagRetentionDryRun() {
+	candidates := []*selector.Candidate{
+		{Repository: "api", Digest: "release", Tags: []string{"1.9.01", "latest"}},
+		{Repository: "api", Digest: "preview", Tags: []string{"1.9.0-rc1"}},
+		{Repository: "api", Digest: "untagged"},
+	}
+	tag := &rule.Selector{Kind: "regex", Decoration: "matches", Pattern: `^[0-9]+\.[0-9]+\.[0-9]+$`, Extras: `{"untagged":false}`}
+	policy := &lwp.Metadata{Algorithm: AlgorithmOR, Rules: []*rule.Metadata{{
+		Template: "always", Action: action.Retain, TagSelectors: []*rule.Selector{tag},
+	}}}
+	processor, err := NewBuilder(candidates).Build(policy, true)
+	suite.Require().NoError(err)
+	results, err := processor.Process(orm.Context(), candidates)
+	suite.Require().NoError(err)
+	var expired []string
+	for _, result := range results {
+		suite.Require().NoError(result.Error)
+		expired = append(expired, result.Target.Digest)
+	}
+	suite.ElementsMatch([]string{"preview", "untagged"}, expired)
+
+	tag.Pattern = "["
+	_, err = NewBuilder(candidates).Build(policy, true)
+	suite.Require().Error(err)
+}
+
 type fakeRetentionClient struct{}
 
 func (frc *fakeRetentionClient) DeleteRepository(repo *selector.Repository) error {

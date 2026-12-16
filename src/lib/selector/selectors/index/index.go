@@ -21,18 +21,20 @@ import (
 	"github.com/goharbor/harbor/src/lib/errors"
 	"github.com/goharbor/harbor/src/lib/selector"
 	"github.com/goharbor/harbor/src/lib/selector/selectors/doublestar"
+	"github.com/goharbor/harbor/src/lib/selector/selectors/pattern"
 )
 
 func init() {
-	// Register doublestar selector
-	Register(doublestar.Kind, []string{
-		doublestar.Matches,
-		doublestar.Excludes,
-		doublestar.RepoMatches,
-		doublestar.RepoExcludes,
-		doublestar.NSMatches,
-		doublestar.NSExcludes,
-	}, doublestar.New)
+	decorations := []string{
+		pattern.Matches,
+		pattern.Excludes,
+		pattern.RepoMatches,
+		pattern.RepoExcludes,
+		pattern.NSMatches,
+		pattern.NSExcludes,
+	}
+	Register(doublestar.Kind, decorations, doublestar.New)
+	register(pattern.Regex, decorations, pattern.NewRegex)
 
 	// Register label selector
 	// Register(label.Kind, []string{label.With, label.Without}, label.New)
@@ -50,7 +52,7 @@ type IndexedMeta struct {
 // indexedItem defined item kept in the index
 type indexedItem struct {
 	Meta    *IndexedMeta
-	Factory selector.Factory
+	Factory func(decoration, pattern, extras string) (selector.Selector, error)
 }
 
 // Register the selector with the corresponding selector kind and decoration
@@ -60,6 +62,12 @@ func Register(kind string, decorations []string, factory selector.Factory) {
 		return
 	}
 
+	register(kind, decorations, func(decoration, pattern, extras string) (selector.Selector, error) {
+		return factory(decoration, pattern, extras), nil
+	})
+}
+
+func register(kind string, decorations []string, factory func(string, string, string) (selector.Selector, error)) {
 	index.Store(kind, &indexedItem{
 		Meta: &IndexedMeta{
 			Kind:        kind,
@@ -82,8 +90,7 @@ func Get(kind, decoration, pattern, extras string) (selector.Selector, error) {
 
 	item := v.(*indexedItem)
 	if slices.Contains(item.Meta.Decorations, decoration) {
-		factory := item.Factory
-		return factory(decoration, pattern, extras), nil
+		return item.Factory(decoration, pattern, extras)
 	}
 
 	return nil, errors.Errorf("decoration %s of selector %s is not supported", decoration, kind)

@@ -69,4 +69,35 @@ describe('AddRuleComponent', () => {
     it('should create', () => {
         expect(component).toBeTruthy();
     });
+
+    it('saves literal regex input independently of repository scope', async () => {
+        component.open();
+        component.rule.template = 'always';
+        fixture.detectChanges();
+        await fixture.whenStable();
+
+        const checkbox: HTMLInputElement = fixture.nativeElement.querySelector(
+            '#retention-tag-regex'
+        );
+        expect(checkbox.checked).toBe(false);
+        checkbox.click();
+        fixture.detectChanges();
+        await fixture.whenStable();
+
+        const input: HTMLInputElement =
+            fixture.nativeElement.querySelector('#tags');
+        const expression = '^v[1-9]{1,3}([, ]|$)';
+        input.value = expression;
+        input.dispatchEvent(new Event('input'));
+        const submit = spyOn(component.clickAdd, 'emit');
+        component.add();
+
+        expect(submit).toHaveBeenCalledWith(component.rule);
+        expect(component.rule.tag_selectors[0].kind).toBe('regex');
+        expect(component.rule.tag_selectors[0].pattern).toBe(expression);
+        expect(component.tagsInput).toBe(expression);
+        expect(component.rule.scope_selectors.repository[0].kind).toBe(
+            'doublestar'
+        );
+    });
 });
