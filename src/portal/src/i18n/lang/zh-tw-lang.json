@@ -52,6 +52,7 @@
         "TIME_OUT": "閘道逾時"
     },
     "TOOLTIP": {
+        "TAG_FILTER_REGEX": "使用 Go 正規表示式。例如，^[0-9]+\\.[0-9]+\\.[0-9]+$ 可比對 1.9.01 等純數字版本標籤。",
         "NAME_FILTER": "篩選資源名稱。不填寫、或使用「**」可選取所有資源。「library/**」僅選取「library」下的資源。更多模式請參考使用者手冊。",
         "TAG_FILTER": "篩選資源的標籤/版本。不填寫、或使用「**」可選取所有標籤/版本。「1.0*」僅選取以「1.0」開頭的標籤。更多模式請參考使用者手冊。",
         "LABEL_FILTER": "根據標籤篩選資源。",
@@ -161,6 +162,7 @@
             "GROUP": "群組",
             "REGISTRY": "Registry",
             "REPLICATION": "複製",
+        "USE_REGEX": "使用正規表示式",
             "CONFIG": "組態設定",
             "VULNERABILITY": "弱點",
             "GARBAGE_COLLECTION": "垃圾回收",

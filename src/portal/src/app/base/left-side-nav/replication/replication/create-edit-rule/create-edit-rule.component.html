@@ -170,8 +170,8 @@
                 <div formArrayName="filters" class="clr-control-container">
                     @for (filter of filters.controls; track filter; let i =
                     $index) {
-                    <div class="filterSelect">
-                        <div [formGroupName]="i" class="flex">
+                    <div class="filterSelect" [formGroupName]="i">
+                        <div class="flex">
                             <label class="sub-label"
                                 >{{
                                     'REPLICATION.' +
@@ -355,7 +355,10 @@
                                     } @if ( supportedFilters[i]?.type === 'tag'
                                     ) {
                                     <span class="tooltip-content">{{
-                                        'TOOLTIP.TAG_FILTER' | translate
+                                        (filter.value.use_regex
+                                            ? 'TOOLTIP.TAG_FILTER_REGEX'
+                                            : 'TOOLTIP.TAG_FILTER'
+                                        ) | translate
                                     }}</span>
                                     } @if ( supportedFilters[i]?.type ===
                                     'label' ) {
@@ -371,6 +374,18 @@
                                 </clr-tooltip-content>
                             </clr-tooltip>
                         </div>
+                        @if (supportedFilters[i]?.type === 'tag') {
+                        <div class="clr-checkbox-wrapper tag-regex">
+                            <input
+                                type="checkbox"
+                                class="clr-checkbox"
+                                id="tagRegex_{{ i }}"
+                                formControlName="use_regex" />
+                            <label for="tagRegex_{{ i }}">{{
+                                'REPLICATION.USE_REGEX' | translate
+                            }}</label>
+                        </div>
+                        }
                     </div>
                     }
                 </div>

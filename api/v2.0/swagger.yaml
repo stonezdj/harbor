@@ -7922,6 +7922,9 @@ definitions:
       decoration:
         type: string
         description: 'matches or excludes the result'
+      use_regex:
+        type: boolean
+        description: 'For tag filters, interpret the value as a Go regular expression. Use ^ and $ to match the entire tag. Defaults to doublestar matching.'
   RegistryCredential:
     type: object
     properties:

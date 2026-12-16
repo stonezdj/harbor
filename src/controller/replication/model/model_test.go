@@ -21,6 +21,7 @@ import (
 
 	"github.com/goharbor/harbor/src/lib/errors"
 	"github.com/goharbor/harbor/src/pkg/reg/model"
+	"github.com/stretchr/testify/require"
 )
 
 func TestIsScheduledTrigger(t *testing.T) {
@@ -285,4 +286,21 @@ func TestValidate(t *testing.T) {
 	}
 	err = policy.Validate()
 	assert.Nil(err)
+}
+
+func TestRegexTagPolicyRoundTrip(t *testing.T) {
+	rule := &model.Filter{Type: model.FilterTypeTag, Value: "^v[0-9]+$", UseRegex: true, Decoration: model.Excludes}
+	policy := &Policy{Name: "stable-tags", DestRegistry: &model.Registry{ID: 1}, Filters: []*model.Filter{rule}}
+	assert.NoError(t, policy.Validate())
+	stored, err := policy.To()
+	require.NoError(t, err)
+	var restored Policy
+	require.NoError(t, restored.From(stored))
+	assert.Equal(t, policy.Filters, restored.Filters)
+
+	rule.Value = "["
+	assert.True(t, errors.IsErr(policy.Validate(), errors.BadRequestCode))
+	rule.Type = model.FilterTypeName
+	rule.Value = "library"
+	assert.True(t, errors.IsErr(policy.Validate(), errors.BadRequestCode))
 }

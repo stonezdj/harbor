@@ -23,12 +23,17 @@ import (
 	"time"
 
 	"github.com/docker/distribution"
-
+	"github.com/goharbor/harbor/src/pkg/reg/filter"
 	"github.com/goharbor/harbor/src/pkg/reg/model"
 )
 
 // FetchArtifacts gets resources from Huawei SWR
-func (a *adapter) FetchArtifacts(_ []*model.Filter) ([]*model.Resource, error) {
+func (a *adapter) FetchArtifacts(filters []*model.Filter) ([]*model.Resource, error) {
+
+	tagFilters, err := filter.BuildTagFilters(filters, false)
+	if err != nil {
+		return nil, err
+	}
 	resources := []*model.Resource{}
 
 	urls := fmt.Sprintf("%s/dockyard/v2/repositories?filter=center::self", a.registry.URL)
@@ -61,6 +66,15 @@ func (a *adapter) FetchArtifacts(_ []*model.Filter) ([]*model.Resource, error) {
 		return resources, err
 	}
 	for _, repo := range repos {
+		if len(tagFilters) > 0 {
+			repo.Tags, err = tagFilters.FilterTags(repo.Tags)
+			if err != nil {
+				return nil, err
+			}
+			if len(repo.Tags) == 0 {
+				continue
+			}
+		}
 		resource := parseRepoQueryResultToResource(repo)
 		resource.Registry = a.registry
 		resources = append(resources, resource)

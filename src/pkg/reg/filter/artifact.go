@@ -15,7 +15,9 @@
 package filter
 
 import (
+	"errors"
 	"fmt"
+	"regexp"
 	"strings"
 
 	"github.com/goharbor/harbor/src/pkg/reg/model"
@@ -47,13 +49,12 @@ func BuildArtifactFilters(filters []*model.Filter) (ArtifactFilters, error) {
 				return nil, fmt.Errorf("invalid filter value type for label filter, expecting []string")
 			}
 		case model.FilterTypeTag:
-			if pattern, ok := filter.Value.(string); ok {
-				f = &artifactTagFilter{
-					pattern:    pattern,
-					decoration: filter.Decoration,
-				}
-			} else {
-				return nil, fmt.Errorf("invalid filter value type for tag filter, expecting string")
+			tagFilter, err := newTagFilter(filter, false)
+			if err != nil {
+				return nil, err
+			}
+			if tagFilter != nil {
+				f = TagFilters{tagFilter}
 			}
 		case model.FilterTypeResource:
 			if resourceType, ok := filter.Value.(string); ok {
@@ -175,80 +176,116 @@ func (a *artifactTaggedFilter) Filter(artifacts []*model.Artifact) ([]*model.Art
 	return result, nil
 }
 
-type artifactTagFilter struct {
-	pattern string
-	// "matches", "excludes"
-	decoration string
+// TagFilters applies each tag rule to a tag, preserving the original tag spelling.
+type TagFilters []tagFilter
+
+type tagFilter func(string) (bool, error)
+
+// BuildTagFilters builds the tag rules for adapters that return a list of tags.
+// GitLab historically matches doublestar patterns case-insensitively.
+func BuildTagFilters(filters []*model.Filter, ignoreGlobCase bool) (TagFilters, error) {
+	var result TagFilters
+	for _, f := range filters {
+		if f.Type != model.FilterTypeTag {
+			continue
+		}
+		match, err := newTagFilter(f, ignoreGlobCase)
+		if err != nil {
+			return nil, err
+		}
+		if match != nil {
+			result = append(result, match)
+		}
+	}
+	return result, nil
 }
 
-func (a *artifactTagFilter) Filter(artifacts []*model.Artifact) ([]*model.Artifact, error) {
-	if len(a.pattern) == 0 {
-		return artifacts, nil
+func newTagFilter(f *model.Filter, ignoreGlobCase bool) (tagFilter, error) {
+	pattern, ok := f.Value.(string)
+	if !ok {
+		return nil, errors.New("tag filter value must be a string")
 	}
+	if pattern == "" {
+		return nil, nil
+	}
+	exclude := f.Decoration == model.Excludes
+	if f.UseRegex {
+		re, err := regexp.Compile(pattern)
+		if err != nil {
+			return nil, err
+		}
+		return func(tag string) (bool, error) {
+			return re.MatchString(tag) != exclude, nil
+		}, nil
+	}
+	if ignoreGlobCase {
+		pattern = strings.ToLower(pattern)
+	}
+	return func(tag string) (bool, error) {
+		if ignoreGlobCase {
+			tag = strings.ToLower(tag)
+		}
+		matched, err := util.Match(pattern, tag)
+		return matched != exclude, err
+	}, nil
+}
+
+func (fs TagFilters) match(tag string) (bool, error) {
+	for _, filter := range fs {
+		ok, err := filter(tag)
+		if err != nil || !ok {
+			return false, err
+		}
+	}
+	return true, nil
+}
+
+// FilterTags returns the tags selected by all the filters.
+func (fs TagFilters) FilterTags(tags []string) ([]string, error) {
+	if len(fs) == 0 {
+		return tags, nil
+	}
+	var result []string
+	for _, tag := range tags {
+		match, err := fs.match(tag)
+		if err != nil {
+			return nil, err
+		}
+		if match {
+			result = append(result, tag)
+		}
+	}
+	return result, nil
+}
+
+// Filter applies tag rules to each artifact and treats an untagged artifact as an empty tag.
+func (fs TagFilters) Filter(artifacts []*model.Artifact) ([]*model.Artifact, error) {
 	var result []*model.Artifact
 	for _, artifact := range artifacts {
-		// for individual artifact, use its own tags to match, reserve the matched tags.
-		// for accessory artifact, use the parent tags to match,
-		var tagsForMatching []string
+		tagsForMatching := artifact.Tags
 		if artifact.IsAcc {
-			tagsForMatching = append(tagsForMatching, artifact.ParentTags...)
-		} else {
-			tagsForMatching = append(tagsForMatching, artifact.Tags...)
+			tagsForMatching = artifact.ParentTags
 		}
-
-		// untagged artifact
 		if len(tagsForMatching) == 0 {
-			match, err := util.Match(a.pattern, "")
+			match, err := fs.match("")
 			if err != nil {
 				return nil, err
 			}
-			if a.decoration == model.Excludes {
-				if !match {
-					result = append(result, artifact)
-				}
-			} else {
-				if match {
-					result = append(result, artifact)
-				}
+			if match {
+				result = append(result, artifact)
 			}
 			continue
 		}
-
-		// tagged artifact
-		var tags []string
-		for _, tag := range tagsForMatching {
-			match, err := util.Match(a.pattern, tag)
-			if err != nil {
-				return nil, err
-			}
-			if a.decoration == model.Excludes {
-				if !match {
-					tags = append(tags, tag)
-				}
-			} else {
-				if match {
-					tags = append(tags, tag)
-				}
-			}
+		tags, err := fs.FilterTags(tagsForMatching)
+		if err != nil {
+			return nil, err
 		}
-		if len(tags) == 0 {
-			continue
-		}
-		// copy a new artifact here to avoid changing the original one
-		if artifact.IsAcc {
-			result = append(result, &model.Artifact{
-				Type:   artifact.Type,
-				Digest: artifact.Digest,
-				Labels: artifact.Labels,
-				Tags:   artifact.Tags, // use its own tags to replicate
-			})
-		} else {
-			result = append(result, &model.Artifact{
-				Type:   artifact.Type,
-				Digest: artifact.Digest,
-				Labels: artifact.Labels,
-				Tags:   tags, // only replicate the matched tags
-			})
+		if len(tags) > 0 {
+			selected := *artifact
+			if !artifact.IsAcc {
+				selected.Tags = tags
+			}
+			result = append(result, &selected)
 		}
 	}
 	return result, nil

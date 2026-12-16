@@ -35,27 +35,25 @@ const (
 **/
 var _ adp.ArtifactRegistry = &adapter{}
 
-func filterToPatterns(filters []*model.Filter) (namespacePattern, repoPattern, tagsPattern string) {
-	for _, filter := range filters {
-		if filter.Type == model.FilterTypeName {
-			repoPattern = filter.Value.(string)
-		}
-		if filter.Type == model.FilterTypeTag {
-			tagsPattern = filter.Value.(string)
+func namespacePattern(filters []*model.Filter) string {
+	var repoPattern string
+	for _, f := range filters {
+		if f.Type == model.FilterTypeName {
+			repoPattern = f.Value.(string)
 		}
 	}
-	namespacePattern = strings.Split(repoPattern, "/")[0]
-	return
+	return strings.SplitN(repoPattern, "/", 2)[0]
 }
 
 func (a *adapter) FetchArtifacts(filters []*model.Filter) (resources []*model.Resource, err error) {
-	// get filter pattern
-	var namespacePattern, repoPattern, tagsPattern = filterToPatterns(filters)
-	log.Debugf("[tencent-tcr.FetchArtifacts] namespacePattern=%s repoPattern=%s tagsPattern=%s", namespacePattern, repoPattern, tagsPattern)
+	tagFilters, err := filter.BuildTagFilters(filters, false)
+	if err != nil {
+		return nil, err
+	}
 
 	// 1. list namespaces
 	var namespaces []string
-	namespaces, err = a.listCandidateNamespaces(namespacePattern)
+	namespaces, err = a.listCandidateNamespaces(namespacePattern(filters))
 	if err != nil {
 		return
 	}
@@ -93,27 +91,15 @@ func (a *adapter) FetchArtifacts(filters []*model.Filter) (resources []*model.Re
 		repo := r
 
 		runner.AddTask(func() error {
-			var images []string
 			repoArr := strings.Split(repo.Name, "/")
-			_, images, err = a.getImages(repoArr[0], strings.Join(repoArr[1:], "/"), "")
+			_, images, err := a.getImages(repoArr[0], strings.Join(repoArr[1:], "/"), "")
 			if err != nil {
 				return fmt.Errorf("[tencent-tcr.FetchArtifacts.listImages] runner=%d repo=%s, error=%v", index, repo.Name, err)
 			}
 
-			var filteredImages []string
-			if tagsPattern != "" {
-				for _, image := range images {
-					var ok bool
-					ok, err = util.Match(tagsPattern, image)
-					if err != nil {
-						return fmt.Errorf("[tencent-tcr.FetchArtifacts.matchImage] image='%s', error=%v", image, err)
-					}
-					if ok {
-						filteredImages = append(filteredImages, image)
-					}
-				}
-			} else {
-				filteredImages = images
+			filteredImages, err := tagFilters.FilterTags(images)
+			if err != nil {
+				return err
 			}
 
 			log.Debugf("[tencent-tcr.FetchArtifacts] repo=%s, images=%v, filteredImages=%v", repo.Name, images, filteredImages)

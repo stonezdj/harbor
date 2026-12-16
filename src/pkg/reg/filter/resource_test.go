@@ -82,6 +82,36 @@ func TestArtifactTagFilters(t *testing.T) {
 	require.Nil(t, arts[3].Tags)
 }
 
+func TestRegexTagFilter(t *testing.T) {
+	tagged := &model.Artifact{Digest: "tagged", Tags: []string{"v12", "v12-rc", "latest"}}
+	untagged := &model.Artifact{Digest: "untagged"}
+	resource := &model.Resource{Metadata: &model.ResourceMetadata{
+		Repository: &model.Repository{Name: "library/app"},
+		Artifacts:  []*model.Artifact{tagged, untagged},
+	}}
+	for _, tc := range []struct {
+		name, pattern, decoration string
+		want                      []*model.Artifact
+	}{
+		{"matches", `^v\d+$`, model.Matches, []*model.Artifact{{Digest: "tagged", Tags: []string{"v12"}}}},
+		{"excludes", `^v\d+$`, model.Excludes, []*model.Artifact{{Digest: "tagged", Tags: []string{"v12-rc", "latest"}}, untagged}},
+		{"untagged", "^$", model.Matches, []*model.Artifact{untagged}},
+		{"empty pattern", "", model.Excludes, []*model.Artifact{tagged, untagged}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			rule := &model.Filter{Type: model.FilterTypeTag, UseRegex: true, Value: tc.pattern, Decoration: tc.decoration}
+			selected, err := DoFilterResources([]*model.Resource{resource}, []*model.Filter{rule})
+			require.NoError(t, err)
+			require.Len(t, selected, 1)
+			require.Equal(t, tc.want, selected[0].Metadata.Artifacts)
+			require.Equal(t, []string{"v12", "v12-rc", "latest"}, tagged.Tags)
+		})
+	}
+	invalid := &model.Filter{Type: model.FilterTypeTag, UseRegex: true, Value: "["}
+	_, err := BuildArtifactFilters([]*model.Filter{invalid})
+	require.Error(t, err)
+}
+
 func TestArtifactLabelFilters(t *testing.T) {
 	var artifacts = []*model.Artifact{
 		{

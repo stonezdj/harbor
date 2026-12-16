@@ -54,6 +54,7 @@
     "TOOLTIP": {
         "NAME_FILTER": "Kaynağın adını filtreleyin. Boş bırakın veya hepsine uyacak şekilde '**' kullanın. 'library / **' sadece 'library' altındaki kaynaklarla eşleşiyor. Daha fazla desen için lütfen kullanım kılavuzuna bakın.",
         "TAG_FILTER": "Kaynakların etiket / sürüm bölümünü filtreleyin. Boş bırakın veya hepsine uyacak şekilde '**' kullanın. '1.0 *' sadece '1.0' ile başlayan etiketlerle eşleşir. Daha fazla desen için lütfen kullanım kılavuzuna bakın.",
+        "TAG_FILTER_REGEX": "Go düzenli ifade söz dizimini kullanın. Örneğin ^[0-9]+\\.[0-9]+\\.[0-9]+$ ifadesi, 1.9.01 gibi sayısal sürüm etiketleriyle eşleşir.",
         "LABEL_FILTER": "Kaynakları etiketlere göre filtreleyin.",
         "RESOURCE_FILTER": "Kaynak türünü filtreleyin.",
         "PUSH_BASED": "Kaynakları yerel Harbordan uzak kayıt defterine yükleyin.",
@@ -627,6 +628,7 @@
         "NAME_TOOLTIP": "Çoğaltma kuralı adı, en küçük harf, sayı ve ._- ile en az 2 karakter uzunluğunda olmalı ve karakter ya da sayılarla başlamalıdır.",
         "DESTINATION_NAME_TOOLTIP": "Hedef adı, en az 2 karakter uzunluğunda, küçük harf, rakam ve ._- ile yazılmalı ve karakter veya rakamlarla başlamalıdır.",
         "REPLI_MODE": "Çoğaltma modu",
+        "USE_REGEX": "Düzenli ifade kullan",
         "SOURCE_REGISTRY": "Kaynak kaydı",
         "DEST_REGISTRY": "Hedef kaydı",
         "NAMESPACE_TOOLTIP": "İsim alanı ismi en az 2 karakter uzunluğunda, küçük harfli karakterler, sayılar ve ._-/ ile başlamalı ve karakter veya sayılarla başlamalıdır. Ad alanı adı en az 2 karakter uzunluğunda, küçük harf, rakam ve ._- ile başlamalı ve karakter veya rakamlarla başlamalıdır.",

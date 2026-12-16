@@ -450,6 +450,7 @@ export class CreateEditRuleComponent implements OnInit, OnDestroy {
             if (filter.type === FilterType.TAG) {
                 return this.fb.group({
                     type: FilterType.TAG,
+                    use_regex: !!filter.use_regex,
                     decoration: filter.decoration || Decoration.MATCHES,
                     value: filter.value,
                 });
@@ -473,6 +474,7 @@ export class CreateEditRuleComponent implements OnInit, OnDestroy {
         if (name === FilterType.TAG) {
             return this.fb.group({
                 type: name,
+                use_regex: false,
                 decoration: Decoration.MATCHES,
                 value: '',
             });

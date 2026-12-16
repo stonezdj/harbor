@@ -65,6 +65,7 @@ export interface Filter {
     type: string;
     style: string;
     decoration?: string;
+    use_regex?: boolean;
     values?: string[];
 }
 

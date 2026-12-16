@@ -52,6 +52,7 @@
         "TIME_OUT": "Gateway time-out"
     },
     "TOOLTIP": {
+        "TAG_FILTER_REGEX": "Use a Go regular expression. For example, ^[0-9]+\\.[0-9]+\\.[0-9]+$ matches numeric release tags such as 1.9.01.",
         "NAME_FILTER": "Filter the name of the resource. Leave empty or use '**' to match all. 'library/**' only matches resources under 'library'. For more patterns, please refer to the user guide.",
         "TAG_FILTER": "Filter the tag/version part of the resources. Leave empty or use '**' to match all. '1.0*' only matches the tags that start with '1.0'. For more patterns, please refer to the user guide.",
         "LABEL_FILTER": "Filter the resources according to labels.",
@@ -161,6 +162,7 @@
             "GROUP": "Groups",
             "REGISTRY": "Registries",
             "REPLICATION": "Replications",
+        "USE_REGEX": "Use regular expression",
             "CONFIG": "Configuration",
             "VULNERABILITY": "Vulnerability",
             "GARBAGE_COLLECTION": "Garbage Collection",

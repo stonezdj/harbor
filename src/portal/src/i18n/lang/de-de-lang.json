@@ -54,6 +54,7 @@
     "TOOLTIP": {
         "NAME_FILTER": "Filter den Namen der Ressource. Ein leerer Filter oder '**' stimmt mit allem überein. 'library/**' stimmt nur mit Ressourcen unter 'library' überein. Weitere Muster befinden sich in der Nutzeranleitung (user guide).",
         "TAG_FILTER": "Filter den tag/version Anteil der Ressourcen. Ein leerer Filter oder '**' stimmt mit allem überein. '1.0*' stimmt nur mit Ressourcen überein, die mit '1.0' beginnen. Weitere Muster befinden sich in der Nutzeranleitung (user guide).",
+        "TAG_FILTER_REGEX": "Verwenden Sie einen regulären Go-Ausdruck. Zum Beispiel erfasst ^[0-9]+\\.[0-9]+\\.[0-9]+$ numerische Versions-Tags wie 1.9.01.",
         "LABEL_FILTER": "Filtern nach Label.",
         "RESOURCE_FILTER": "Filter die Art der Ressourcen.",
         "PUSH_BASED": "Lade die Ressourcen vom lokalen Harbor zur entfernten Registry hoch.",
@@ -626,6 +627,7 @@
         "NAME_TOOLTIP": "Eine Replikationsregel sollte mindestens 2 Zeichen lang sein mit Kleinschreibung, Ziffern und ._- . Er muss mit Zeichen oder Ziffern beginnen.",
         "DESTINATION_NAME_TOOLTIP": "Der Name des Ziels sollte mindestens 2 Zeichen lang sein mit Kleinschreibung, Ziffern und ._- . Er muss mit Zeichen oder Ziffern beginnen.",
         "REPLI_MODE": "Replikations-Modus",
+        "USE_REGEX": "Regulären Ausdruck verwenden",
         "SOURCE_REGISTRY": "Quell-Registry",
         "DEST_REGISTRY": "Ziel-Registry",
         "NAMESPACE_TOOLTIP": "Der Name des Namespaces sollte mindestens 2 Zeichen lang sein mit Kleinschreibung, Ziffern und ._-/ . Er muss mit Zeichen oder Ziffern beginnen.",

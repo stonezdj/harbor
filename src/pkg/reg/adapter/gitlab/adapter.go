@@ -21,6 +21,7 @@ import (
 	"github.com/goharbor/harbor/src/lib/log"
 	adp "github.com/goharbor/harbor/src/pkg/reg/adapter"
 	"github.com/goharbor/harbor/src/pkg/reg/adapter/native"
+	"github.com/goharbor/harbor/src/pkg/reg/filter"
 	"github.com/goharbor/harbor/src/pkg/reg/model"
 	"github.com/goharbor/harbor/src/pkg/reg/util"
 )
@@ -100,14 +101,14 @@ func (a *adapter) Info() (info *model.RegistryInfo, err error) {
 func (a *adapter) FetchArtifacts(filters []*model.Filter) ([]*model.Resource, error) {
 	var resources []*model.Resource
 	var projects []*Project
-	var err error
+	tagFilters, err := filter.BuildTagFilters(filters, true)
+	if err != nil {
+		return nil, err
+	}
 	nameFilter := ""
-	tagFilter := ""
 	for _, filter := range filters {
 		if filter.Type == model.FilterTypeName {
 			nameFilter = filter.Value.(string)
-		} else if filter.Type == model.FilterTypeTag {
-			tagFilter = filter.Value.(string)
 		}
 	}
 
@@ -158,14 +159,16 @@ func (a *adapter) FetchArtifacts(filters []*model.Filter) ([]*model.Resource, er
 			}
 			tags := []string{}
 			for _, vTag := range vTags {
-				if len(tagFilter) > 0 {
-					if ok, _ := util.Match(strings.ToLower(tagFilter), strings.ToLower(vTag.Name)); !ok {
-						continue
-					}
-				}
 				tags = append(tags, vTag.Name)
 			}
-			info := make(map[string]any)
+			tags, err = tagFilters.FilterTags(tags)
+			if err != nil {
+				return nil, err
+			}
+			if len(tags) == 0 {
+				continue
+			}
+			info := make(map[string]interface{})
 			info["location"] = repository.Location
 			info["path"] = repository.Path
 

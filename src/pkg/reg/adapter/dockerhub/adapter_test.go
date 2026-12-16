@@ -88,3 +88,24 @@ func TestFetchArtifacts(t *testing.T) {
 	})
 	require.Nil(t, err)
 }
+
+func TestFetchArtifactsStableTags(t *testing.T) {
+	defer gock.Off()
+	mockRequest().Get("/v2/repositories/example/$").Reply(http.StatusOK).JSON(ReposResp{
+		Repos: []Repo{{Namespace: "example", Name: "app"}, {Namespace: "example", Name: "preview"}},
+	})
+	mockRequest().Get("/v2/repositories/example/app/tags/").Reply(http.StatusOK).JSON(TagsResp{
+		Tags: []Tag{{Name: "1.10.0-alpha"}, {Name: "1.9.01"}, {Name: "1.9.0"}, {Name: "1.9.0-rc2"}, {Name: "1.9.0-rc1"}, {Name: "1.8.0"}},
+	})
+	mockRequest().Get("/v2/repositories/example/preview/tags/").Reply(http.StatusOK).JSON(TagsResp{
+		Tags: []Tag{{Name: "2.0.0-beta"}},
+	})
+	resources, err := getMockAdapter(t).FetchArtifacts([]*model.Filter{
+		{Type: model.FilterTypeName, Value: "example/**"},
+		{Type: model.FilterTypeTag, UseRegex: true, Value: `^[0-9]+\.[0-9]+\.[0-9]+$`},
+	})
+	require.NoError(t, err)
+	require.Len(t, resources, 1)
+	require.Equal(t, "example/app", resources[0].Metadata.Repository.Name)
+	require.Equal(t, []*model.Artifact{{Tags: []string{"1.9.01"}}, {Tags: []string{"1.9.0"}}, {Tags: []string{"1.8.0"}}}, resources[0].Metadata.Artifacts)
+}

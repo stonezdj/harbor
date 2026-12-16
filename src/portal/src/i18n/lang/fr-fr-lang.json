@@ -52,6 +52,7 @@
         "TIME_OUT": "Temps d'attente de la passerelle dépassé"
     },
     "TOOLTIP": {
+        "TAG_FILTER_REGEX": "Utilisez une expression régulière Go. Par exemple, ^[0-9]+\\.[0-9]+\\.[0-9]+$ sélectionne les tags de version numériques comme 1.9.01.",
         "NAME_FILTER": "Filtrer le nom de la ressource. Laissez vide ou utilisez '**' pour tout inclure. 'library/**' n'inclut que les ressources dans 'library'. Pour plus de patterns, référez-vous au guide d'utilisation.",
         "TAG_FILTER": "Filtrer la partie tag/version des ressources. Laissez vide ou utilisez '**' pour tout inclure. '1.0*' n'inclut que les ressources qui commencent par '1.0'. Pour plus de patterns, référez-vous au guide d'utilisation.",
         "LABEL_FILTER": "Filtrer les ressources en fonction des labels.",
@@ -161,6 +162,7 @@
             "GROUP": "Groupes",
             "REGISTRY": "Registres",
             "REPLICATION": "Réplication",
+        "USE_REGEX": "Utiliser une expression régulière",
             "CONFIG": "Configuration",
             "VULNERABILITY": "Vulnérabilités",
             "GARBAGE_COLLECTION": "Service de purge",

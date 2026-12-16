@@ -52,6 +52,7 @@
         "TIME_OUT": "网关超时"
     },
     "TOOLTIP": {
+        "TAG_FILTER_REGEX": "使用 Go 正则表达式。例如，^[0-9]+\\.[0-9]+\\.[0-9]+$ 可匹配 1.9.01 等纯数字版本标签。",
         "NAME_FILTER": "过滤资源的名字。不填或者填写“**”匹配所有资源；“library/**”只匹配“library”下的资源。更多的匹配模式请参考用户手册。",
         "TAG_FILTER": "过滤资源的tag/version。不填或者“**”匹配所有；“1.0*”只匹配以“1.0”开头的tag/version。",
         "LABEL_FILTER": "根据标签筛选资源。",
@@ -161,6 +162,7 @@
             "GROUP": "组管理",
             "REGISTRY": "仓库管理",
             "REPLICATION": "复制管理",
+        "USE_REGEX": "使用正则表达式",
             "CONFIG": "配置管理",
             "VULNERABILITY": "漏洞",
             "GARBAGE_COLLECTION": "垃圾清理",

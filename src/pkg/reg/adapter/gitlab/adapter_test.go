@@ -131,4 +131,28 @@ func TestFetchImages(t *testing.T) {
 	require.Nil(t, err)
 	require.Equal(t, 1, len(resources))
 	require.Equal(t, 2, len(resources[0].Metadata.Vtags))
+
+	for _, tc := range []struct {
+		pattern string
+		regex   bool
+		want    []string
+	}{
+		{"V*", false, []string{"v2"}},
+		{"^V[0-9]+$", true, nil},
+		{"^v[0-9]+$", true, []string{"v2"}},
+	} {
+		t.Run(tc.pattern, func(t *testing.T) {
+			resources, err := adapter.FetchArtifacts([]*model.Filter{
+				{Type: model.FilterTypeName, Value: "library/dockers"},
+				{Type: model.FilterTypeTag, Value: tc.pattern, UseRegex: tc.regex},
+			})
+			require.NoError(t, err)
+			if len(tc.want) == 0 {
+				require.Empty(t, resources)
+				return
+			}
+			require.Len(t, resources, 1)
+			require.Equal(t, tc.want, resources[0].Metadata.Vtags)
+		})
+	}
 }

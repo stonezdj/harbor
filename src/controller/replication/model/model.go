@@ -222,11 +222,9 @@ func (p *Policy) To() (*replicationmodel.Policy, error) {
 }
 
 type filter struct {
-	Type       string `json:"type"`
-	Value      any    `json:"value"`
-	Decoration string `json:"decoration"`
-	Kind       string `json:"kind"`
-	Pattern    string `json:"pattern"`
+	model.Filter
+	Kind    string `json:"kind"`
+	Pattern string `json:"pattern"`
 }
 
 type trigger struct {
@@ -253,11 +251,7 @@ func parseFilters(str string) ([]*model.Filter, error) {
 
 	filters := []*model.Filter{}
 	for _, item := range items {
-		filter := &model.Filter{
-			Type:       item.Type,
-			Value:      item.Value,
-			Decoration: item.Decoration,
-		}
+		filter := item.Filter
 		// keep backwards compatibility
 		if len(filter.Type) == 0 {
 			if filter.Value == nil {
@@ -303,7 +297,7 @@ func parseFilters(str string) ([]*model.Filter, error) {
 			}
 			filter.Value = labels
 		}
-		filters = append(filters, filter)
+		filters = append(filters, &filter)
 	}
 	return filters, nil
 }

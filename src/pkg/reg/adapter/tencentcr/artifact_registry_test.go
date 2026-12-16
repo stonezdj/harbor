@@ -1,10 +1,10 @@
 package tencentcr
 
 import (
-	"reflect"
-	"testing"
 	"fmt"
+	"reflect"
 	"strings"
+	"testing"
 
 	tcr "github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/tcr/v20190924"
 
@@ -13,63 +13,13 @@ import (
 	"github.com/goharbor/harbor/src/pkg/reg/model"
 )
 
-func Test_filterToPatterns(t *testing.T) {
-	type args struct {
-		filters []*model.Filter
+func TestNamespacePattern(t *testing.T) {
+	filters := []*model.Filter{
+		{Type: model.FilterTypeTag, Value: "^v", UseRegex: true},
+		{Type: model.FilterTypeName, Value: "library/**"},
 	}
-	tests := []struct {
-		name                 string
-		args                 args
-		wantNamespacePattern string
-		wantRepoPattern      string
-		wantTagsPattern      string
-	}{
-		{
-			name: "name and tag filters provided",
-			args: args{
-				filters: []*model.Filter{
-					{Type: model.FilterTypeName, Value: "demo/app"},
-					{Type: model.FilterTypeTag, Value: "v1.*"},
-				},
-			},
-			wantNamespacePattern: "demo",
-			wantRepoPattern:      "demo/app",
-			wantTagsPattern:      "v1.*",
-		},
-		{
-			name: "only name filter provided",
-			args: args{
-				filters: []*model.Filter{
-					{Type: model.FilterTypeName, Value: "team/project"},
-				},
-			},
-			wantNamespacePattern: "team",
-			wantRepoPattern:      "team/project",
-			wantTagsPattern:      "",
-		},
-		{
-			name: "empty filters slice",
-			args: args{
-				filters: []*model.Filter{},
-			},
-			wantNamespacePattern: "",
-			wantRepoPattern:      "",
-			wantTagsPattern:      "",
-		},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			gotNamespacePattern, gotRepoPattern, gotTagsPattern := filterToPatterns(tt.args.filters)
-			if gotNamespacePattern != tt.wantNamespacePattern {
-				t.Errorf("filterToPatterns() gotNamespacePattern = %v, want %v", gotNamespacePattern, tt.wantNamespacePattern)
-			}
-			if gotRepoPattern != tt.wantRepoPattern {
-				t.Errorf("filterToPatterns() gotRepoPattern = %v, want %v", gotRepoPattern, tt.wantRepoPattern)
-			}
-			if gotTagsPattern != tt.wantTagsPattern {
-				t.Errorf("filterToPatterns() gotTagsPattern = %v, want %v", gotTagsPattern, tt.wantTagsPattern)
-			}
-		})
+	if got := namespacePattern(filters); got != "library" {
+		t.Errorf("expected library namespace, got %q", got)
 	}
 }
 

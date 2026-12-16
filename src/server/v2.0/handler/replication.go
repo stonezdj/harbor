@@ -89,6 +89,7 @@ func (r *replicationAPI) CreateReplicationPolicy(ctx context.Context, params ope
 				Type:       filter.Type,
 				Value:      filter.Value,
 				Decoration: filter.Decoration,
+				UseRegex:   filter.UseRegex,
 			})
 		}
 	}
@@ -165,6 +166,7 @@ func (r *replicationAPI) UpdateReplicationPolicy(ctx context.Context, params ope
 				Type:       filter.Type,
 				Value:      filter.Value,
 				Decoration: filter.Decoration,
+				UseRegex:   filter.UseRegex,
 			})
 		}
 	}
@@ -476,6 +478,7 @@ func convertReplicationPolicy(policy *repctlmodel.Policy) *models.ReplicationPol
 				Type:       string(filter.Type),
 				Value:      filter.Value,
 				Decoration: filter.Decoration,
+				UseRegex:   filter.UseRegex,
 			})
 		}
 	}

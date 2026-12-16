@@ -14,7 +14,11 @@
 
 package model
 
-import "github.com/goharbor/harbor/src/lib/errors"
+import (
+	"regexp"
+
+	"github.com/goharbor/harbor/src/lib/errors"
+)
 
 // const definition
 const (
@@ -35,18 +39,27 @@ const (
 
 // Filter holds the info of the filter
 type Filter struct {
-	Type       string `json:"type"`
-	Value      any    `json:"value"`
-	Decoration string `json:"decoration,omitempty"`
+	Type       string      `json:"type"`
+	Value      interface{} `json:"value"`
+	Decoration string      `json:"decoration,omitempty"`
+	UseRegex   bool        `json:"use_regex,omitempty"`
 }
 
 func (f *Filter) Validate() error {
+	if f.UseRegex && f.Type != FilterTypeTag {
+		return errors.New("only tag filters support regular expressions").WithCode(errors.BadRequestCode)
+	}
 	switch f.Type {
 	case FilterTypeResource, FilterTypeName, FilterTypeTag:
 		value, ok := f.Value.(string)
 		if !ok {
 			return errors.New(nil).WithCode(errors.BadRequestCode).
 				WithMessage("the type of filter value isn't string")
+		}
+		if f.UseRegex {
+			if _, err := regexp.Compile(value); err != nil {
+				return errors.Wrap(err, "invalid tag regular expression").WithCode(errors.BadRequestCode)
+			}
 		}
 		if f.Type == FilterTypeResource {
 			rt := value

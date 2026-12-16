@@ -52,6 +52,7 @@
         "TIME_OUT": "Tempo esgotado (timeout)"
     },
     "TOOLTIP": {
+        "TAG_FILTER_REGEX": "Use uma expressão regular do Go. Por exemplo, ^[0-9]+\\.[0-9]+\\.[0-9]+$ corresponde a tags de versão numéricas como 1.9.01.",
         "NAME_FILTER": "Filtrar por nome de recurso. Deixe vazio ou use '**' para ver todos. A expressão 'library/**' seleciona recursos dentro de 'library'. Para mais detalhes, confira a documentação.",
         "TAG_FILTER": "Filtrar por tag de cada recurso. Deixe vazio ou use '**' para ver todas. A expressão '1.0*' seleciona todas as tags que começam com 1.0. Para mais detalhes, confira a documentação.",
         "LABEL_FILTER": "Filtrar por marcadores.",
@@ -161,6 +162,7 @@
             "GROUP": "Grupos",
             "REGISTRY": "Repositórios Remotos",
             "REPLICATION": "Replicações",
+        "USE_REGEX": "Usar expressão regular",
             "CONFIG": "Configuração",
             "VULNERABILITY": "Vulnerabilidades",
             "GARBAGE_COLLECTION": "Configurações",
