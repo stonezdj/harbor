@@ -270,6 +270,22 @@ describe('CreateEditRuleComponent (inline template)', () => {
         fixture.detectChanges();
     });
 
+    it('preserves repository regex mode and pattern when editing a rule', () => {
+        const pattern = '^firstfloor/(ldaputils|hello-world)$';
+        comp.setFilter([
+            { type: 'name', style: 'input', value: pattern, use_regex: true },
+        ]);
+        expect(comp.filters.at(0).value).toEqual({
+            type: 'name',
+            value: pattern,
+            use_regex: true,
+        });
+        comp.setFilter([
+            { type: 'name', style: 'input', value: 'firstfloor/**' },
+        ]);
+        expect(comp.filters.at(0).value.use_regex).toBeFalse();
+    });
+
     it('Should open creation modal and load endpoints', async () => {
         fixture.detectChanges();
         await fixture.whenStable();

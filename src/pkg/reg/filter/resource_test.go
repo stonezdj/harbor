@@ -191,3 +191,23 @@ func TestArtifactLabelFilters(t *testing.T) {
 	require.EqualValues(t, "ddddd", arts[1].Digest)
 	require.Nil(t, arts[1].Labels)
 }
+
+func TestRegexRepositoryFilter(t *testing.T) {
+	repositories := []*model.Repository{{Name: "firstfloor/ldaputils"}, {Name: "firstfloor/hello-world"}, {Name: "firstfloor/other"}, {Name: "other/hello-world"}}
+	for _, tc := range []struct {
+		pattern string
+		regex   bool
+		want    int
+	}{
+		{`^firstfloor/(ldaputils|hello-world)$`, true, 2},
+		{`firstfloor/{ldaputils,hello-world}`, false, 2},
+		{`ldaputils`, true, 1},
+	} {
+		f := &model.Filter{Type: model.FilterTypeName, Value: tc.pattern, UseRegex: tc.regex}
+		result, err := DoFilterRepositories(repositories, []*model.Filter{f})
+		require.NoError(t, err)
+		require.Len(t, result, tc.want)
+	}
+	_, err := BuildRepositoryFilters([]*model.Filter{{Type: model.FilterTypeName, Value: "[", UseRegex: true}})
+	require.Error(t, err)
+}

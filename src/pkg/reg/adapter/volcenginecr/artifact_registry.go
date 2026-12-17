@@ -23,6 +23,7 @@ import (
 
 	"github.com/goharbor/harbor/src/common/utils"
 	"github.com/goharbor/harbor/src/lib/log"
+	"github.com/goharbor/harbor/src/pkg/reg/filter"
 	"github.com/goharbor/harbor/src/pkg/reg/model"
 	"github.com/goharbor/harbor/src/pkg/reg/util"
 )
@@ -107,6 +108,13 @@ func (a *adapter) FetchArtifacts(filters []*model.Filter) ([]*model.Resource, er
 		}
 	}
 	namespacePattern := strings.Split(repoPattern, "/")[0]
+	if filter.HasRegexName(filters) {
+		namespacePattern = ""
+	}
+	repoFilters, err := filter.BuildRepositoryFilters(filters)
+	if err != nil {
+		return nil, err
+	}
 
 	log.Debug("read in filter patterns", "repoPattern", repoPattern, "tagsPattern", tagsPattern)
 
@@ -129,7 +137,8 @@ func (a *adapter) FetchArtifacts(filters []*model.Filter) ([]*model.Resource, er
 		log.Debug(" FetchArtifacts list repo", "repos: ", repoCandidates)
 		for _, r := range repoCandidates {
 			nsRepoCandidate := fmt.Sprintf("%s/%s", ns, r)
-			ok, err := util.Match(repoPattern, nsRepoCandidate)
+			matched, err := repoFilters.Filter([]*model.Repository{{Name: nsRepoCandidate}})
+			ok := len(matched) > 0
 			if err != nil {
 				log.Error("FetchArtifacts error", "error", err)
 				return nil, err

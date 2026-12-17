@@ -112,7 +112,13 @@ func (a *adapter) FetchArtifacts(filters []*model.Filter) ([]*model.Resource, er
 		}
 	}
 
-	projects, err = a.getProjectsByPattern(nameFilter)
+	repoFilters, err := filter.BuildRepositoryFilters(filters)
+	if err != nil {
+		return nil, err
+	}
+	if !filter.HasRegexName(filters) {
+		projects, err = a.getProjectsByPattern(nameFilter)
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -145,7 +151,17 @@ func (a *adapter) FetchArtifacts(filters []*model.Filter) ([]*model.Resource, er
 			continue
 		}
 		for _, repository := range repositories {
-			if !existPatterns(repository.Path, pathPatterns) {
+			matched := true
+			if filter.HasRegexName(filters) {
+				repos, matchErr := repoFilters.Filter([]*model.Repository{{Name: repository.Path}})
+				if matchErr != nil {
+					return nil, matchErr
+				}
+				matched = len(repos) > 0
+			} else {
+				matched = existPatterns(repository.Path, pathPatterns)
+			}
+			if !matched {
 				log.Debugf("Skipping repository path=%s and id=%d", repository.Path, repository.ID)
 				continue
 			}

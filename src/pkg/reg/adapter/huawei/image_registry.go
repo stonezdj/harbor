@@ -34,6 +34,10 @@ func (a *adapter) FetchArtifacts(filters []*model.Filter) ([]*model.Resource, er
 	if err != nil {
 		return nil, err
 	}
+	repoFilters, err := filter.BuildRepositoryFilters(filters)
+	if err != nil {
+		return nil, err
+	}
 	resources := []*model.Resource{}
 
 	urls := fmt.Sprintf("%s/dockyard/v2/repositories?filter=center::self", a.registry.URL)
@@ -76,6 +80,13 @@ func (a *adapter) FetchArtifacts(filters []*model.Filter) ([]*model.Resource, er
 			}
 		}
 		resource := parseRepoQueryResultToResource(repo)
+		matched, err := repoFilters.Filter([]*model.Repository{resource.Metadata.Repository})
+		if err != nil {
+			return nil, err
+		}
+		if len(matched) == 0 {
+			continue
+		}
 		resource.Registry = a.registry
 		resources = append(resources, resource)
 	}

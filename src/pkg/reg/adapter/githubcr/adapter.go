@@ -144,6 +144,9 @@ func (a *adapter) FetchArtifacts(filters []*model.Filter) (resources []*model.Re
 		}
 	}
 	var repositories []string
+	if filter.HasRegexName(filters) {
+		return nil, errors.New("repository name regular expressions are not supported by GitHub Container Registry: repository listing is unavailable")
+	}
 	// if the pattern of repository name filter is a specific repository name, just returns
 	// the parsed repositories and will check the existence later when filtering the tags
 	if paths, ok := util.IsSpecificPath(pattern); ok {

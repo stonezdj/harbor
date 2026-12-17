@@ -261,7 +261,15 @@ func (a *adapter) FetchArtifacts(filters []*model.Filter) ([]*model.Resource, er
 		return nil, err
 	}
 
-	namespaces, err := a.listCandidateNamespaces(nameFilter)
+	namespacePattern := nameFilter
+	if filter.HasRegexName(filters) {
+		namespacePattern = ""
+	}
+	repoFilters, err := filter.BuildRepositoryFilters(filters)
+	if err != nil {
+		return nil, err
+	}
+	namespaces, err := a.listCandidateNamespaces(namespacePattern)
 	if err != nil {
 		return nil, err
 	}
@@ -298,7 +306,8 @@ func (a *adapter) FetchArtifacts(filters []*model.Filter) ([]*model.Resource, er
 
 			// If name filter set, skip repos that don't match the filter pattern.
 			if len(nameFilter) != 0 {
-				m, err := util.Match(nameFilter, name)
+				matched, err := repoFilters.Filter([]*model.Repository{{Name: name}})
+				m := len(matched) > 0
 				if err != nil {
 					return fmt.Errorf("match repo name '%s' against pattern '%s' error: %v", name, nameFilter, err)
 				}

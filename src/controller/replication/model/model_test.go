@@ -304,3 +304,16 @@ func TestRegexTagPolicyRoundTrip(t *testing.T) {
 	rule.Value = "library"
 	assert.True(t, errors.IsErr(policy.Validate(), errors.BadRequestCode))
 }
+
+func TestRegexNamePolicyRoundTrip(t *testing.T) {
+	rule := &model.Filter{Type: model.FilterTypeName, Value: `^firstfloor/(ldaputils|hello-world)$`, UseRegex: true}
+	policy := &Policy{Name: "regex-name", DestRegistry: &model.Registry{ID: 1}, Filters: []*model.Filter{rule}}
+	require.NoError(t, policy.Validate())
+	stored, err := policy.To()
+	require.NoError(t, err)
+	var restored Policy
+	require.NoError(t, restored.From(stored))
+	assert.Equal(t, policy.Filters, restored.Filters)
+	rule.Value = "["
+	assert.True(t, errors.IsErr(policy.Validate(), errors.BadRequestCode))
+}

@@ -211,7 +211,12 @@
                                                 supportedFilters[i]?.type ===
                                                 'tag'
                                         }"
-                                        (input)="trimText($event)"
+                                        (input)="
+                                            trimText(
+                                                $event,
+                                                filter.value.use_regex
+                                            )
+                                        "
                                         type="text"
                                         #filterValue
                                         size="14"
@@ -350,7 +355,10 @@
                                     @if ( supportedFilters[i]?.type === 'name' )
                                     {
                                     <span class="tooltip-content">{{
-                                        'TOOLTIP.NAME_FILTER' | translate
+                                        (filter.value.use_regex
+                                            ? 'TOOLTIP.REPOSITORY_FILTER_REGEX'
+                                            : 'TOOLTIP.NAME_FILTER'
+                                        ) | translate
                                     }}</span>
                                     } @if ( supportedFilters[i]?.type === 'tag'
                                     ) {
@@ -374,7 +382,8 @@
                                 </clr-tooltip-content>
                             </clr-tooltip>
                         </div>
-                        @if (supportedFilters[i]?.type === 'tag') {
+                        @if (supportedFilters[i]?.type === 'tag' ||
+                        supportedFilters[i]?.type === 'name') {
                         <div class="clr-checkbox-wrapper tag-regex">
                             <input
                                 type="checkbox"

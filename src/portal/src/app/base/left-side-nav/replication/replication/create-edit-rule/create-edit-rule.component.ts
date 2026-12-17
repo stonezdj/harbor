@@ -246,8 +246,8 @@ export class CreateEditRuleComponent implements OnInit, OnDestroy {
             });
         this.initMaxJobWorkers();
     }
-    trimText(event) {
-        if (event.target.value) {
+    trimText(event, useRegex = false) {
+        if (!useRegex && event.target.value) {
             event.target.value = event.target.value.replace(/\s+/g, '');
         }
     }
@@ -455,6 +455,13 @@ export class CreateEditRuleComponent implements OnInit, OnDestroy {
                     value: filter.value,
                 });
             }
+            if (filter.type === FilterType.NAME) {
+                return this.fb.group({
+                    type: filter.type,
+                    value: filter.value,
+                    use_regex: !!filter.use_regex,
+                });
+            }
             return this.fb.group(filter);
         });
         const filterFormArray = this.fb.array(filterFGs);
@@ -470,6 +477,9 @@ export class CreateEditRuleComponent implements OnInit, OnDestroy {
             });
             labelControl.setControl('value', labelArray);
             return labelControl;
+        }
+        if (name === FilterType.NAME) {
+            return this.fb.group({ type: name, value: '', use_regex: false });
         }
         if (name === FilterType.TAG) {
             return this.fb.group({

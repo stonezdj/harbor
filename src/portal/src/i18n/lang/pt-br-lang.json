@@ -163,7 +163,6 @@
             "GROUP": "Grupos",
             "REGISTRY": "Repositórios Remotos",
             "REPLICATION": "Replicações",
-            "USE_REGEX": "Usar expressão regular",
             "CONFIG": "Configuração",
             "VULNERABILITY": "Vulnerabilidades",
             "GARBAGE_COLLECTION": "Configurações",
@@ -519,6 +518,7 @@
         "RESOURCE_TYPE": "Tipo de Recurso"
     },
     "REPLICATION": {
+        "USE_REGEX": "Usar expressão regular",
         "REPLICATION_TRIGGER": "Gatilho",
         "PUSH_BASED_ONLY": "Only for the push-based replication",
         "YES": "Sim",

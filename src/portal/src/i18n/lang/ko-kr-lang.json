@@ -516,6 +516,7 @@
         "RESOURCE_TYPE": "리소스 종류"
     },
     "REPLICATION": {
+        "USE_REGEX": "정규 표현식 사용",
         "REPLICATION_TRIGGER": "트리거",
         "PUSH_BASED_ONLY": "푸시 기반 복제에만 해당됩니다",
         "YES": "예",

@@ -285,6 +285,13 @@ func (a *adapter) FetchArtifacts(filters []*model.Filter) ([]*model.Resource, er
 		}
 	}
 	var namespacePattern = strings.Split(repoPattern, "/")[0]
+	if filter.HasRegexName(filters) {
+		namespacePattern = ""
+	}
+	repoFilters, err := filter.BuildRepositoryFilters(filters)
+	if err != nil {
+		return nil, err
+	}
 
 	log.Debugf("\nrepoPattern=%s tagsPattern=%s\n\n", repoPattern, tagsPattern)
 
@@ -308,7 +315,8 @@ func (a *adapter) FetchArtifacts(filters []*model.Filter) ([]*model.Resource, er
 		for _, repo := range repos {
 			var ok bool
 			var repoName = filepath.Join(repo.Namespace, repo.Name)
-			ok, err = util.Match(repoPattern, repoName)
+			matched, matchErr := repoFilters.Filter([]*model.Repository{{Name: repoName}})
+			ok, err = len(matched) > 0, matchErr
 			log.Debugf("\n Repository: %s\t repoPattern: %s\t Match: %v\n", repoName, repoPattern, ok)
 			if err != nil {
 				return nil, err

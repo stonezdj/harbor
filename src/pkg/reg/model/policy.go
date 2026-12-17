@@ -46,8 +46,8 @@ type Filter struct {
 }
 
 func (f *Filter) Validate() error {
-	if f.UseRegex && f.Type != FilterTypeTag {
-		return errors.New("only tag filters support regular expressions").WithCode(errors.BadRequestCode)
+	if f.UseRegex && f.Type != FilterTypeTag && f.Type != FilterTypeName {
+		return errors.New("only name and tag filters support regular expressions").WithCode(errors.BadRequestCode)
 	}
 	switch f.Type {
 	case FilterTypeResource, FilterTypeName, FilterTypeTag:
@@ -58,7 +58,7 @@ func (f *Filter) Validate() error {
 		}
 		if f.UseRegex {
 			if _, err := regexp.Compile(value); err != nil {
-				return errors.Wrap(err, "invalid tag regular expression").WithCode(errors.BadRequestCode)
+				return errors.Wrap(err, "invalid regular expression").WithCode(errors.BadRequestCode)
 			}
 		}
 		if f.Type == FilterTypeResource {

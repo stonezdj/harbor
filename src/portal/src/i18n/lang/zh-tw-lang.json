@@ -163,7 +163,6 @@
             "GROUP": "群組",
             "REGISTRY": "Registry",
             "REPLICATION": "複製",
-            "USE_REGEX": "使用正規表示式",
             "CONFIG": "組態設定",
             "VULNERABILITY": "弱點",
             "GARBAGE_COLLECTION": "垃圾回收",
@@ -519,6 +518,7 @@
         "RESOURCE_TYPE": "資源類型"
     },
     "REPLICATION": {
+        "USE_REGEX": "使用正規表示式",
         "REPLICATION_TRIGGER": "觸發器",
         "PUSH_BASED_ONLY": "僅適用於推送模式的複製",
         "YES": "是",

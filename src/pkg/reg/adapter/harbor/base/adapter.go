@@ -29,6 +29,7 @@ import (
 	"github.com/goharbor/harbor/src/lib/errors"
 	"github.com/goharbor/harbor/src/lib/log"
 	"github.com/goharbor/harbor/src/pkg/reg/adapter/native"
+	"github.com/goharbor/harbor/src/pkg/reg/filter"
 	"github.com/goharbor/harbor/src/pkg/reg/model"
 	"github.com/goharbor/harbor/src/pkg/reg/util"
 	"github.com/goharbor/harbor/src/pkg/registry/auth/basic"
@@ -247,7 +248,7 @@ func (a *Adapter) ListProjects(filters []*model.Filter) ([]*Project, error) {
 		}
 	}
 	var projects []*Project
-	if len(pattern) > 0 {
+	if len(pattern) > 0 && !filter.HasRegexName(filters) {
 		substrings := strings.Split(pattern, "/")
 		projectPattern := substrings[0]
 		names, ok := util.IsSpecificPathComponent(projectPattern)

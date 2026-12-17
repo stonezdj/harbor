@@ -1758,6 +1758,7 @@
     "RESOURCE_TYPE": "Тип Ресурса"
   },
   "REPLICATION": {
+    "USE_REGEX": "Использовать регулярное выражение",
     "REPLICATION_TRIGGER": "Триггер",
     "PUSH_BASED_ONLY": "Только для репликации на основе отправки",
     "YES": "Да",

@@ -36,6 +36,9 @@ const (
 var _ adp.ArtifactRegistry = &adapter{}
 
 func namespacePattern(filters []*model.Filter) string {
+	if filter.HasRegexName(filters) {
+		return ""
+	}
 	var repoPattern string
 	for _, f := range filters {
 		if f.Type == model.FilterTypeName {
@@ -78,7 +81,10 @@ func (a *adapter) FetchArtifacts(filters []*model.Filter) (resources []*model.Re
 			})
 		}
 	}
-	repos, _ = filter.DoFilterRepositories(repositories, filters)
+	repos, err = filter.DoFilterRepositories(repositories, filters)
+	if err != nil {
+		return nil, err
+	}
 	log.Debugf("[tencent-tcr.FetchArtifacts] filteredRepos=%d", len(repos))
 
 	// 4. list images

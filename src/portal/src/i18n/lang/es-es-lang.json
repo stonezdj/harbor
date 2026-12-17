@@ -163,7 +163,6 @@
             "REGISTRY": "Registries",
             "GROUP": "Grupos",
             "REPLICATION": "Replicación",
-            "USE_REGEX": "Usar expresión regular",
             "CONFIG": "Configuración",
             "VULNERABILITY": "Vulnerabilidad",
             "GARBAGE_COLLECTION": "Garbage Collection",
@@ -520,6 +519,7 @@
         "RESOURCE_TYPE": "Tipo de Recurso"
     },
     "REPLICATION": {
+        "USE_REGEX": "Usar expresión regular",
         "REPLICATION_TRIGGER": "Disparador",
         "PUSH_BASED_ONLY": "Solo para replicación push-based",
         "YES": "Si",

@@ -16,6 +16,7 @@ package filter
 
 import (
 	"fmt"
+	"regexp"
 
 	"github.com/goharbor/harbor/src/pkg/reg/model"
 	"github.com/goharbor/harbor/src/pkg/reg/util"
@@ -38,9 +39,15 @@ func BuildRepositoryFilters(filters []*model.Filter) (RepositoryFilters, error) 
 		switch filter.Type {
 		case model.FilterTypeName:
 			if pattern, ok := filter.Value.(string); ok {
-				f = &repositoryNameFilter{
-					pattern: pattern,
+				nameFilter := &repositoryNameFilter{pattern: pattern}
+				if filter.UseRegex {
+					re, err := regexp.Compile(pattern)
+					if err != nil {
+						return nil, err
+					}
+					nameFilter.regex = re
 				}
+				f = nameFilter
 			} else {
 				return nil, fmt.Errorf("invalid filter value type for repository name filter, expecting string")
 			}
@@ -74,6 +81,7 @@ func (r RepositoryFilters) Filter(repositories []*model.Repository) ([]*model.Re
 
 type repositoryNameFilter struct {
 	pattern string
+	regex   *regexp.Regexp
 }
 
 func (r *repositoryNameFilter) Filter(repositories []*model.Repository) ([]*model.Repository, error) {
@@ -82,7 +90,13 @@ func (r *repositoryNameFilter) Filter(repositories []*model.Repository) ([]*mode
 	}
 	var result []*model.Repository
 	for _, repository := range repositories {
-		match, err := util.Match(r.pattern, repository.Name)
+		var match bool
+		var err error
+		if r.regex != nil {
+			match = r.regex.MatchString(repository.Name)
+		} else {
+			match, err = util.Match(r.pattern, repository.Name)
+		}
 		if err != nil {
 			return nil, err
 		}
@@ -92,4 +106,14 @@ func (r *repositoryNameFilter) Filter(repositories []*model.Repository) ([]*mode
 		}
 	}
 	return result, nil
+}
+
+// HasRegexName reports whether a repository name filter uses regular expressions.
+func HasRegexName(filters []*model.Filter) bool {
+	for _, f := range filters {
+		if f.Type == model.FilterTypeName && f.UseRegex {
+			return true
+		}
+	}
+	return false
 }

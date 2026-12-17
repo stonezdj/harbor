@@ -163,7 +163,6 @@
             "GROUP": "Groupes",
             "REGISTRY": "Registres",
             "REPLICATION": "Réplication",
-            "USE_REGEX": "Utiliser une expression régulière",
             "CONFIG": "Configuration",
             "VULNERABILITY": "Vulnérabilités",
             "GARBAGE_COLLECTION": "Service de purge",
@@ -521,6 +520,7 @@
         "RESOURCE_TYPE": "Type de ressource"
     },
     "REPLICATION": {
+        "USE_REGEX": "Utiliser une expression régulière",
         "REPLICATION_TRIGGER": "Déclencheur",
         "PUSH_BASED_ONLY": "Uniquement pour la réplication de type push",
         "YES": "Oui",
