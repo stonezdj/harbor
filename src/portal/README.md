@@ -25,7 +25,7 @@ npm install
 If `postinstall` scripts were not triggered, then run manually:  `npm run postinstall`
 
 
-### 3. Copy the template proxy file
+### 3. Copy the template proxy file (optional)
 
 ```
 cp proxy.config.mjs.temp proxy.config.mjs
@@ -33,7 +33,7 @@ cp proxy.config.mjs.temp proxy.config.mjs
 
 ### 4. Configure the proxy
 
-Edit `proxy.config.mjs` to specify the Harbor server.
+Edit `proxy.config.mjs` to specify the Harbor server. Without a proxy configuration, the UI starts but backend requests are not proxied. A `proxy.config.json` file is also supported.
 You can specify the agent if you work behind a corporate proxy.
 
 ### 5. Start the development server
